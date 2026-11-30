@@ -145,7 +145,7 @@ const FIRST=Q[0].date, LAST=Q[Q.length-1].date;
 // ---------- state ----------
 const P=new URLSearchParams(location.search);
 const KEY=(P.get('demo')||P.get('sim'))?'olitree.demo':'olitree.v1';
-function blank(){return {v:1,onboarded:false,read:{},med:{},seen:{lv:1,st:[],bo:[],done:false}}}
+function blank(){return {v:1,onboarded:false,read:{},med:{},seen:{lv:1,st:[],bo:[],done:false},lastBackup:'',lastBackupAsk:'',hideInstallUntil:''}}
 let S;try{S=JSON.parse(localStorage.getItem(KEY))||blank()}catch(e){S=blank()}
 S=Object.assign(blank(),S);S.seen=Object.assign(blank().seen,S.seen||{});
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('저장이 안 됐어요. 저장 공간을 확인해 주세요')}}
@@ -205,6 +205,7 @@ function home(){
   else if(t<FIRST){bub='곧 만나요!<br>같이 자라요'}
   else if(v.n===7){bub='꽃이<br>피었어요!'}
   let h=`<div class="head"><span class="h1 nw" style="font-size:22px">성경 나무 키우기</span><span class="sub nw" style="font-size:14px">${kdate(t)}</span></div>`;
+  h+=safeBanner();
   h+=lcd(plantFor(v.n,mood),bub)+bar();
   if(l>=261) h+=`<div style="display:flex;align-items:center;justify-content:center;gap:10px;background:#ffe1ea;border-radius:16px;padding:12px;font-size:15px;color:#c0506e" class="nw">${ico('crown',2)}성경 1독 완주! 축하해요${ico('crown',2)}</div>`;
   if(q){ if(mis>0) h+=`<button class="orange" data-act="tab" data-t="record">${ico('drop',2)}<span style="flex:1">밀린 퀘스트 ${mis}개 · 읽으러 가기</span><span>›</span></button>`; h+=questCard(q); }
@@ -296,7 +297,7 @@ function guide(){
   ${st(ico('cal',2),'4. [기록]에서 밀린 날 읽기','나중에 읽어도 그날 칸에 채워져요')}
   ${st(ico('tree',2),'5. [내 동산] 구경하기','모은 동물 친구를 보고 자랑해요')}</div>
   <div class="card"><div style="font-size:16px;display:flex;align-items:center;gap:10px">${ico('phone',2)}폰을 바꿀 때</div><div class="sub" style="font-size:12px">기록은 이 폰에 저장돼요</div>
-  <div style="display:flex;gap:10px"><button class="btn w s" data-act="mkcode">코드 만들기</button><button class="btn w s" data-act="incode">코드 넣기</button></div></div>
+  <div style="display:flex;gap:10px"><button class="btn w s" data-act="mkcode">코드 만들기</button><button class="btn w s" data-act="incode">코드 넣기</button></div><button class="btn s" data-act="backup">${ico('share',2)}카톡 나와의 채팅에 보내 두기</button><div class="sub" style="font-size:12px;text-align:center">${S.lastBackup?`마지막으로 보낸 날: ${kdate(S.lastBackup)}`:'아직 보내 둔 적이 없어요'}</div></div>
   <button class="card link" data-act="install" style="flex-direction:row;padding:14px 18px"><span class="nw" style="font-size:15px;display:flex;align-items:center;gap:10px">${ico('pin',2)}홈 화면에 앱 놓는 법</span><span class="sub">›</span></button>
   <button class="card link" data-act="intro" style="flex-direction:row;padding:14px 18px"><span class="nw" style="font-size:15px;display:flex;align-items:center;gap:10px">${ico('sprout',1.5)}처음 안내 다시 보기</span><span class="sub">›</span></button>
   <div class="sub" style="font-size:11px;text-align:center;line-height:1.6">안녕교회 성경 나무 키우기<br>글꼴: 갈무리(Galmuri, SIL OFL)</div>`;
@@ -461,7 +462,7 @@ function openMkCode(){
   const code=makeCode();
   const sh=sheet(`${shead(ico('phone',2),'코드 만들기')}<div class="sub" style="font-size:13px;line-height:1.6">이 코드를 복사해서 새 폰의<br>[사용법] → [코드 넣기]에 붙여 넣으세요</div>
   <textarea class="ta" readonly style="min-height:120px;font-size:12px;word-break:break-all">${code}</textarea><button class="btn" id="cp">${ico('copy',2)}코드 복사하기</button>`);
-  sh.querySelector('#cp').onclick=()=>copy(code);
+  sh.querySelector('#cp').onclick=()=>{S.lastBackup=today();save();copy(code)};
 }
 function openInCode(){
   const sh=sheet(`${shead(ico('phone',2),'코드 넣기')}<div class="sub" style="font-size:13px;line-height:1.6">예전 폰에서 만든 코드를 붙여 넣으세요.<br>지금 이 폰의 기록은 코드 내용으로 바뀌어요.</div>
@@ -474,11 +475,60 @@ function openInCode(){
     }catch(e){toast('코드가 맞지 않아요. 다시 확인해 주세요')}
   };
 }
+// ---------- 기록 안전 장치 ----------
+const UA=navigator.userAgent||'';
+const ENV={ios:/iPhone|iPad|iPod/.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1),android:/Android/i.test(UA),kakao:/KAKAOTALK/i.test(UA),samsung:/SamsungBrowser/i.test(UA),
+  inapp:/KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV|Line\/|DaumApps|everytimeApp|BAND\//i.test(UA)};
+const isStandalone=()=>(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+let installEvt=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;if(S.onboarded&&tab==='home')render()});
+window.addEventListener('appinstalled',()=>{installEvt=null;toast('홈 화면에 추가했어요!');render()});
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persisted().then(p=>{if(!p)navigator.storage.persist()})}catch(e){}
+function safeBanner(){
+  if(P.get('demo')||P.get('sim'))return '';
+  if(ENV.inapp){
+    return `<div class="orange" style="flex-direction:column;align-items:stretch;gap:10px;white-space:normal;color:#9a4d10"><div style="display:flex;align-items:center;gap:10px">${ico('drop',2)}<span style="flex:1;line-height:1.5">카톡 안에서 열렸어요.<br>기록이 지워질 수 있어요!</span></div><button class="btn y s" data-act="outapp">${ENV.android?'크롬으로 열기':'사파리로 여는 법'}</button></div>`;
+  }
+  if(isStandalone())return '';
+  const until=S.hideInstallUntil||'';if(until&&until>today())return '';
+  return `<div style="display:flex;align-items:center;gap:10px;background:#fff;border:2px solid var(--pink);border-radius:16px;padding:10px 12px"><span>${ico('pin',2)}</span><span style="flex:1;font-size:14px;line-height:1.5">홈 화면에 추가하면<br>기록이 안전해요</span><button class="chip" data-act="install" style="background:#8cc63f;color:#fff;padding:9px 12px">추가하기</button><button class="sub" data-act="hideinst" aria-label="닫기" style="padding:4px 6px;font-size:18px">✕</button></div>`;
+}
+function openOutApp(){
+  if(ENV.android){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href.replace(/[?#].*$/,''));return}
+  sheet(`${shead(ico('drop',2),'사파리로 열기')}<div class="card" style="gap:10px;background:#fff"><div style="font-size:14px;line-height:1.9">① 오른쪽 아래 <b>⋯ (점 세 개)</b> 또는 공유 버튼을 눌러요<br>② <b>Safari로 열기</b>(다른 브라우저로 열기)를 눌러요<br>③ 사파리에서 열리면 <b>홈 화면에 추가</b>해 주세요</div></div><div class="sub" style="font-size:13px;text-align:center;line-height:1.6">카톡 안에서 쓴 기록은 사파리로<br>옮겨지지 않아요. 처음에 꼭 사파리로 열어 주세요</div>`);
+}
+async function doInstall(){
+  if(installEvt){installEvt.prompt();try{const r=await installEvt.userChoice;if(r.outcome==='accepted'){installEvt=null}}catch(e){}return}
+  openInstall();
+}
 function openInstall(){
-  sheet(`${shead(ico('pin',2),'홈 화면에 앱 놓기')}
-  <div class="card" style="gap:10px;background:#fff"><div style="font-size:17px">아이폰 (사파리)</div><div style="font-size:14px;line-height:1.8">① 아래쪽 <b>공유 버튼(□↑)</b>을 눌러요<br>② <b>홈 화면에 추가</b>를 눌러요<br>③ 오른쪽 위 <b>추가</b>를 눌러요</div></div>
-  <div class="card" style="gap:10px;background:#fff"><div style="font-size:17px">갤럭시 (크롬·삼성 인터넷)</div><div style="font-size:14px;line-height:1.8">① 오른쪽 위나 아래의 <b>메뉴(⋮ 또는 ≡)</b>를 눌러요<br>② <b>홈 화면에 추가</b>를 눌러요<br>③ <b>추가</b>를 눌러요</div></div>
-  <div class="sub" style="font-size:13px;text-align:center;line-height:1.6">홈 화면의 올리 아이콘을 누르면<br>앱처럼 바로 열려요</div>`);
+  const box=(t,lines)=>`<div class="card" style="gap:10px;background:#fff"><div style="font-size:17px">${t}</div><div style="font-size:14px;line-height:1.9">${lines.map(l=>`<div class="nw">${l}</div>`).join('')}</div></div>`;
+  const ios=box('아이폰 · 사파리',['① 아래 <b>공유(□↑)</b>를 눌러요','&nbsp;&nbsp;&nbsp;없으면 <b>⋯</b>를 먼저 눌러요','② <b>홈 화면에 추가</b>를 눌러요','③ 오른쪽 위 <b>추가</b>를 눌러요']);
+  const chrome=box('갤럭시 · 크롬',['① 오른쪽 <b>위 ⋮</b>를 눌러요','② <b>홈 화면에 추가</b>를 눌러요','③ <b>설치</b>를 눌러요','④ 홈 화면에 없으면 앱 목록에서','&nbsp;&nbsp;&nbsp;\'성경 나무\'를 꾹 눌러 옮겨요']);
+  const sam=box('갤럭시 · 삼성 인터넷',['① 오른쪽 <b>아래 ≡</b>를 눌러요','② <b>현재 페이지 추가</b>를 눌러요','③ <b>홈 화면</b> → <b>추가</b>를 눌러요']);
+  const order=ENV.ios?[ios,chrome,sam]:ENV.samsung?[sam,chrome,ios]:ENV.android?[chrome,sam,ios]:[ios,chrome,sam];
+  const quick=installEvt?`<button class="btn" data-act="doinstall">${ico('pin',2)}바로 추가하기</button><div class="sub" style="font-size:12px;text-align:center">버튼이 안 되면 아래 방법으로 해 주세요</div>`:'';
+  sheet(`${shead(ico('pin',2),'홈 화면에 앱 놓기')}${quick}
+  <div class="sub" style="font-size:13px;text-align:center">지금 쓰는 폰에 맞는 방법이 맨 위에 있어요</div>${order.join('')}
+  <div class="sub" style="font-size:13px;text-align:center;line-height:1.6">홈 화면의 올리 아이콘으로 열면<br>기록이 더 안전하게 지켜져요</div>`);
+}
+function backupText(){return `[안녕교회 성경 나무 키우기] 내 기록 코드 (${kdate(today())})\n새 폰에서 [사용법] → [코드 넣기]에 붙여 넣으세요.\n\n${makeCode()}`}
+async function sendBackup(){
+  S.lastBackup=today();save();
+  try{if(navigator.share){await navigator.share({text:backupText()});return}}catch(e){if(e&&e.name==='AbortError')return}
+  copy(backupText());
+}
+function daysBetween(a,b){return Math.round((dobj(b)-dobj(a))/864e5)}
+function maybeBackupAsk(){
+  if(P.get('demo')||P.get('sim')||!S.onboarded)return;
+  if(leaves()+medCount()<5)return;
+  const t=today(),last=S.lastBackup||'',ask=S.lastBackupAsk||'';
+  if(last&&daysBetween(last,t)<14)return;
+  if(ask&&daysBetween(ask,t)<14)return;
+  S.lastBackupAsk=t;save();
+  setTimeout(()=>{ if(document.querySelector('.dim'))return;
+    modal(`<div style="min-height:80px;display:flex;align-items:center">${sprite(I.phone,6)}</div><div style="font-size:21px">기록을 보관해 둘까요?</div><div class="sub" style="font-size:14px;line-height:1.6">카톡 '나와의 채팅'에 기록 코드를<br>보내 두면 폰을 바꿔도 이어서 해요</div><div style="align-self:stretch;margin-top:6px;display:flex;flex-direction:column;gap:12px"><button class="btn" data-act="backup" data-close>보내 두기</button><button class="sub" data-close style="padding:8px;font-size:14px">다음에 할게요</button></div>`);
+  },900);
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;
@@ -497,7 +547,11 @@ document.addEventListener('click',e=>{
   else if(a==='badge'){openBadge(Number(b.dataset.i))}
   else if(a==='mkcode'){openMkCode()}
   else if(a==='incode'){openInCode()}
-  else if(a==='install'){openInstall()}
+  else if(a==='install'){doInstall()}
+  else if(a==='doinstall'){closeLayer();doInstall()}
+  else if(a==='hideinst'){const d=new Date(dobj(today()).getTime()+7*864e5);S.hideInstallUntil=iso(d);save();render()}
+  else if(a==='outapp'){openOutApp()}
+  else if(a==='backup'){sendBackup()}
   else if(a==='intro'){S.onboarded=false;render();window.scrollTo(0,0)}
   else if(a==='start'){S.onboarded=true;syncSeen();save();tab='home';render();window.scrollTo(0,0)}
 });
@@ -513,6 +567,7 @@ if(SIM){ // 미리보기용: 읽기 n번, 묵상 m번
   syncSeen();
 }
 render();
+maybeBackupAsk();
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 </script>
 </body>
