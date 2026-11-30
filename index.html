@@ -129,7 +129,7 @@ const BONUS=[
  {n:100,a:'camel',k:'낙타',story:'리브가가 낙타에게도 물을 주었어요',ref:'창세기 24:19'},
  {n:150,a:'horse',k:'흰 말',story:'흰 말을 타고 다시 오실 예수님',ref:'요한계시록 19:11'}];
 const LV=[[0,'새싹 순례자'],[10,'씨 뿌리는 사람'],[35,'올리브나무지기'],[70,'광야의 여행자'],[115,'왕국의 파수꾼'],[165,'등불 든 제자'],[215,'복음의 항해자'],[261,'말씀 완주자']];
-const LVMSG=['','새싹이 돋았어요','어린 나무로 자랐어요','가지가 쑥쑥 뻗었어요','큰 나무가 되었어요','잎이 무성해졌어요','꽃이 피었어요','올리브 열매가 맺혔어요'];
+const LVMSG_OLD=['','새싹이 돋았어요','어린 나무로 자랐어요','가지가 쑥쑥 뻗었어요','큰 나무가 되었어요','잎이 무성해졌어요','꽃이 피었어요','올리브 열매가 맺혔어요'];
 const BADGES=[
  {e:'fire',k:'첫걸음',how:'말씀 5번 읽기',ok:()=>leaves()>=5},
  {e:'scroll',k:'광야통과',how:'스테이지 2 끝내기',ok:()=>stageDone(1)},
@@ -139,6 +139,22 @@ const BADGES=[
  {e:'moon',k:'반환점',how:'말씀 131번 읽기',ok:()=>leaves()>=131},
  {e:'cross',k:'복음완주',how:'스테이지 7 끝내기',ok:()=>stageDone(6)},
  {e:'flag',k:'완독!',how:'261일 모두 읽기',ok:()=>leaves()>=261}];
+// ---------- 나무 성장 13단계 · 레벨 52 ----------
+PAL.U='#cbd84a';
+function gput(rows,pts,ch){const r=rows.map(x=>x.split(''));pts.forEach(([y,x])=>{r[y][x]=ch});return r.map(x=>x.join(''))}
+G.COTY=["....LLL..LLL....","...LGGGLLGGGL...","....LLLggLLL....",".......gg......."];
+G.STEM=[".....LL..LL.....","....LGGLLGGL....",".....LLggLL.....","..LLL..gg..LLL..",".LGGGL.gg.LGGGL.","..LGGGLggLGGGL..",".......gg.......",".......gg......."];
+G.BRANCH=[".....KKKKKK.....","...KKGGGGGGKK...","..KGGLLGGGGGGK..","..KGLGGGGGgGGK..","..KGGGGgGGGGGK..","...KGGGGGGGGK...","....KKKBBKKK....","......BBB.......",".......BB.......","......BBBB......"];
+G.LUSH=gput(gput(G.BIG,[[2,8],[3,10],[4,4],[5,11],[6,6],[7,10]],'g'),[[1,6],[3,6],[5,2],[6,12]],'L');
+G.BUD=gput(G.LUSH,[[2,9],[3,4],[4,11],[6,3],[6,12],[7,7]],'P');
+G.GREEN=gput(G.BIG,[[2,9],[3,4],[4,11],[5,7],[6,3],[6,12],[7,9]],'U');
+G.OLIVE=gput(G.BIG,[[2,9],[3,4],[4,11],[5,7],[6,3],[6,12],[7,9]],'V');
+const TREE=[[0,'씨앗',G.SEED],[5,'떡잎',G.COTY],[15,'새싹',G.SPROUT],[30,'줄기',G.STEM],[50,'어린 나무',G.YOUNG],[75,'가지',G.BRANCH],[100,'큰 나무',G.BIG],[130,'무성한 나무',G.LUSH],[160,'꽃봉오리',G.BUD],[190,'꽃',G.FLOWER],[215,'풋열매',G.GREEN],[240,'열매',G.OLIVE],[261,'열매 가득',G.FRUIT]];
+const TREEMSG=['','떡잎이 나왔어요','새싹이 돋았어요','줄기가 쑥 자랐어요','어린 나무가 되었어요','가지가 뻗었어요','큰 나무가 되었어요','잎이 무성해졌어요','꽃봉오리가 맺혔어요','꽃이 피었어요','풋열매가 열렸어요','올리브 열매가 익었어요','열매가 가득 맺혔어요'];
+function treeIdx(l){let k=0;TREE.forEach((t,i)=>{if(l>=t[0])k=i});return k}
+const treeTop=l=>TREE[treeIdx(l)][2];
+const TITLES=[[1,'새싹 순례자'],[7,'씨 뿌리는 사람'],[14,'올리브나무지기'],[21,'광야의 여행자'],[28,'왕국의 파수꾼'],[35,'등불 든 제자'],[42,'복음의 항해자'],[52,'말씀 완주자']];
+function lvInfo(l){const n=l>=261?52:Math.min(51,Math.floor(l/5)+1);let name='';TITLES.forEach(t=>{if(n>=t[0])name=t[1]});return {n,name,next:n>=51?261:n*5,max:n===52}}
 const Q=QRAW.map((q,i)=>{const day=i+1;const st=STAGES.findIndex(s=>day<=s.end);return {date:q[0],passage:q[1].replace(/-/g,'–'),day,st}});
 const QM=Object.fromEntries(Q.map(q=>[q.date,q]));
 const FIRST=Q[0].date, LAST=Q[Q.length-1].date;
@@ -148,6 +164,7 @@ const KEY=(P.get('demo')||P.get('sim'))?'olitree.demo':'olitree.v1';
 function blank(){return {v:1,onboarded:false,read:{},med:{},seen:{lv:1,st:[],bo:[],done:false},lastBackup:'',lastBackupAsk:'',hideInstallUntil:''}}
 let S;try{S=JSON.parse(localStorage.getItem(KEY))||blank()}catch(e){S=blank()}
 S=Object.assign(blank(),S);S.seen=Object.assign(blank().seen,S.seen||{});
+let NEEDSYNC=S.seen.scale!==2;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('저장이 안 됐어요. 저장 공간을 확인해 주세요')}}
 const pad=n=>String(n).padStart(2,'0');
 const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
@@ -156,7 +173,6 @@ const dobj=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const kdate=s=>{const d=dobj(s);return `${d.getMonth()+1}월 ${d.getDate()}일(${WD[d.getDay()]})`};
 const leaves=()=>Object.keys(S.read).filter(d=>QM[d]).length;
 const medCount=()=>Object.keys(S.med).filter(d=>QM[d]&&S.med[d].trim()).length;
-function lvInfo(l){let n=0;LV.forEach((x,i)=>{if(l>=x[0])n=i});return {n:n+1,name:LV[n][1],next:n<7?LV[n+1][0]:261}}
 function stageRange(k){const start=k?STAGES[k-1].end+1:1;return [start,STAGES[k].end]}
 function stageProg(k){const [a,b]=stageRange(k);let c=0;for(let d=a;d<=b;d++)if(S.read[Q[d-1].date])c++;return [c,b-a+1]}
 const stageDone=k=>{const [c,t]=stageProg(k);return c===t};
@@ -172,15 +188,14 @@ function sheet(html){closeLayer();const d=document.createElement('div');d.classN
 function modal(html,onClose){const d=document.createElement('div');d.className='dim center';d.innerHTML=`<div class="modal" role="dialog">${html}</div>`;d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-close]')){d.remove();onClose&&onClose()}});document.body.appendChild(d)}
 const shead=(ic,t)=>`<div class="shead"><span class="t">${ic}${t}</span><button class="x" data-close aria-label="닫기" onclick="closeLayer()">✕</button></div>`;
 function lcd(sp,bub){return `<div class="lcd"><div class="lcd-in">${sp}<div class="bubble">${bub}</div></div></div>`}
-function plantFor(n,mood){
-  const tops={1:G.SEED,2:G.SPROUT,3:G.YOUNG,4:G.YOUNG,5:G.BIG,6:G.BIG,7:G.FLOWER,8:G.FRUIT};
-  let top=tops[n],pot=G.POT;
-  if(mood==='sad'){pot=G.POT_SAD;if(n===2)top=G.WILT}
-  if(mood==='sleep'){pot=G.POT_SLEEP;if(n===2)top=G.SLEEPTOP}
-  return plant(top,pot,n<=2?6:5);
+function plantFor(l,mood){
+  let top=treeTop(l),pot=G.POT;const k=treeIdx(l);
+  if(mood==='sad'){pot=G.POT_SAD;if(k===2)top=G.WILT}
+  if(mood==='sleep'){pot=G.POT_SLEEP;if(k===2)top=G.SLEEPTOP}
+  return plant(top,pot,6);
 }
-function bar(){const l=leaves(),v=lvInfo(l);const pct=v.n===8?100:Math.round(l/v.next*100);
-  return `<div style="display:flex;flex-direction:column;gap:8px"><div style="display:flex;justify-content:space-between;align-items:center;font-size:14px;gap:8px"><span class="nw" style="color:var(--green)">Lv${v.n} ${v.name}</span><span class="sub row nw" style="gap:4px">${leaf}${v.n===8?`${l} · 최고 레벨!`:`${l} / ${v.next}`}</span></div><div class="bar"><i style="width:${pct}%"></i></div></div>`}
+function bar(){const l=leaves(),v=lvInfo(l);const base=v.n>=51?250:(v.n-1)*5;const pct=v.max?100:Math.round((l-base)/(v.next-base)*100);
+  return `<div style="display:flex;flex-direction:column;gap:8px"><div style="display:flex;justify-content:space-between;align-items:center;font-size:14px;gap:8px"><span class="nw" style="color:var(--green)">Lv${v.n} ${v.name}</span><span class="sub row nw" style="gap:4px">${leaf}${v.max?`${l} · 완독!`:`${l} / ${v.next}`}</span></div><div class="bar"><i style="width:${pct}%"></i></div></div>`}
 function passageHTML(p){const segs=p.split(' · ');const fs=segs.length===1?30:segs.length===2?24:20;return `<div style="display:flex;flex-direction:column;gap:4px">${segs.map(s=>`<div class="nw" style="font-size:${fs}px;line-height:1.15">${s}</div>`).join('')}</div>`}
 function taskRows(q){
   const r=!!S.read[q.date], m=!!(S.med[q.date]||'').trim();
@@ -203,10 +218,10 @@ function home(){
   else if(mis>0){mood='sad';bub='목말라요…<br>물 주세요'}
   else if(isWeekend(t)){mood='sleep';bub='쿨쿨…<br>오늘은 쉬어요'}
   else if(t<FIRST){bub='곧 만나요!<br>같이 자라요'}
-  else if(v.n===7){bub='꽃이<br>피었어요!'}
+  else if(treeIdx(l)===9){bub='꽃이<br>피었어요!'}
   let h=`<div class="head"><span class="h1 nw" style="font-size:22px">성경 나무 키우기</span><span class="sub nw" style="font-size:14px">${kdate(t)}</span></div>`;
   h+=safeBanner();
-  h+=lcd(plantFor(v.n,mood),bub)+bar();
+  h+=lcd(plantFor(l,mood),bub)+bar();
   if(l>=261) h+=`<div style="display:flex;align-items:center;justify-content:center;gap:10px;background:#ffe1ea;border-radius:16px;padding:12px;font-size:15px;color:#c0506e" class="nw">${ico('crown',2)}성경 1독 완주! 축하해요${ico('crown',2)}</div>`;
   if(q){ if(mis>0) h+=`<button class="orange" data-act="tab" data-t="record">${ico('drop',2)}<span style="flex:1">밀린 퀘스트 ${mis}개 · 읽으러 가기</span><span>›</span></button>`; h+=questCard(q); }
   else if(t<FIRST){const f=Q[0];h+=`<div class="card" style="align-items:center;text-align:center;padding:24px 18px"><div style="font-size:19px">${kdate(FIRST)}에 시작해요</div><div class="sub" style="font-size:13px">첫 퀘스트: ${f.passage}</div></div>`}
@@ -267,8 +282,7 @@ function scene(){
   const v=lvInfo(leaves()), got=gotAnimals();
   const pond=got.includes('fish')?`<span style="position:absolute;left:${20/3.14}%;top:${198/2.3}%;width:${64/3.14}%;height:${22/2.3}%;background:#9fd0ff;border-radius:50%"></span>`:'';
   const an=got.map((a,i)=>{const [x,y]=POS[a];const px=a==='fish'?2:3;return `<button class="a hop" data-act="animal" data-a="${a}" style="left:${x/3.14}%;top:${y/2.3}%;animation-delay:${(i*0.37)%2.4}s" aria-label="동물">${sprite(I[a],px)}</button>`}).join('');
-  const tops={1:G.SEED,2:G.SPROUT,3:G.YOUNG,4:G.YOUNG,5:G.BIG,6:G.BIG,7:G.FLOWER,8:G.FRUIT};
-  return `<div class="scene" id="scene">${pond}<span style="position:absolute;left:50%;top:5%;transform:translateX(-50%)">${sprite(plantRows(tops[v.n],G.POT,14),6)}</span>${an}</div>`;
+  return `<div class="scene" id="scene">${pond}<span style="position:absolute;left:50%;top:5%;transform:translateX(-50%)">${sprite(plantRows(treeTop(leaves()),G.POT,14),6)}</span>${an}</div>`;
 }
 function garden(){
   const l=leaves(),v=lvInfo(l),got=gotAnimals(),mc=medCount();
@@ -324,10 +338,11 @@ function render(){
   tabs();
 }
 // ---------- actions ----------
-function snapshot(){return {lv:lvInfo(leaves()).n,st:STAGES.map((s,k)=>stageDone(k)),mc:medCount(),done:leaves()>=261}}
+function snapshot(){return {lv:lvInfo(leaves()).n,tree:treeIdx(leaves()),st:STAGES.map((s,k)=>stageDone(k)),mc:medCount(),done:leaves()>=261}}
 function celebrate(){
   const now=snapshot(), queue=[];
-  if(now.lv>S.seen.lv){queue.push(modalShow('레벨 업!',plant(({3:G.YOUNG,4:G.YOUNG,5:G.BIG,6:G.BIG,7:G.FLOWER,8:G.FRUIT,2:G.SPROUT})[now.lv],G.POT,5),`Lv${now.lv} ${LV[now.lv-1][1]}`,LVMSG[now.lv-1]));S.seen.lv=now.lv}
+  if(now.lv>S.seen.lv){const grew=now.tree>(S.seen.tree||0);const v=lvInfo(leaves());const newTitle=TITLES.some(t=>t[0]===now.lv);
+    queue.push(modalShow(grew?'나무가 자랐어요!':'레벨 업!',plant(treeTop(leaves()),G.POT,5),`Lv${now.lv} ${v.name}`,grew?TREEMSG[now.tree]:newTitle?'새 칭호를 받았어요!':'이번 주도 잘했어요!'));S.seen.lv=now.lv;S.seen.tree=now.tree}
   now.st.forEach((d,k)=>{if(d&&!S.seen.st.includes(k)){S.seen.st.push(k);const s=STAGES[k];queue.push(modalShow(`스테이지 ${k+1} 클리어!`,sprite(I[s.a],7),`${s.k}${josa(s.k)} 찾아왔어요`,k<7?`다음은 스테이지 ${k+2} · ${STAGES[k+1].name}`:'모든 스테이지를 마쳤어요!'))}});
   BONUS.forEach((b,k)=>{if(now.mc>=b.n&&!S.seen.bo.includes(k)){S.seen.bo.push(k);queue.push(modalShow('보너스 친구!',sprite(I[b.a],7),`${b.k}${josa(b.k)} 찾아왔어요`,`묵상 ${b.n}개를 모았어요`))}});
   if(now.done&&!S.seen.done){S.seen.done=true;queue.push(modalShow('축하해요!',plant(G.FRUIT,G.POT,5),'성경 1독 완주!','올리브 열매가 맺혔어요'))}
@@ -338,7 +353,7 @@ function celebrate(){
 function showModal(title,sp,l1,l2,next){modal(`<div style="font-size:15px;color:var(--pinkd)">${title}</div><div style="min-height:120px;display:flex;align-items:center">${sp}</div><div class="nw" style="font-size:22px">${l1}</div><div class="sub" style="font-size:14px;line-height:1.5">${l2}</div><div style="align-self:stretch;margin-top:6px"><button class="btn" data-close>좋아요</button></div>`,next)}
 const modalShow=(t,sp,a,b)=>(next)=>showModal(t,sp,a,b,next);
 const josa=w=>((w.charCodeAt(w.length-1)-44032)%28)?'이':'가';
-function syncSeen(){const n=snapshot();S.seen={lv:n.lv,st:n.st.map((d,k)=>d?k:-1).filter(k=>k>=0),bo:BONUS.map((b,k)=>n.mc>=b.n?k:-1).filter(k=>k>=0),done:n.done}}
+function syncSeen(){const n=snapshot();S.seen={scale:2,tree:n.tree,lv:n.lv,st:n.st.map((d,k)=>d?k:-1).filter(k=>k>=0),bo:BONUS.map((b,k)=>n.mc>=b.n?k:-1).filter(k=>k>=0),done:n.done}}
 function toggleRead(d){
   if(d>today()){toast('아직 날짜가 안 됐어요');return}
   if(S.read[d]){delete S.read[d];save();refresh();toast('읽음 표시를 지웠어요');return}
@@ -388,8 +403,8 @@ async function medCard(d){
   ctx.fillStyle='#fff1e6';ctx.fillRect(0,0,W,H);
   ctx.fillStyle='#ffffff';roundRect(ctx,16,16,W-32,H-32,40);ctx.fill();ctx.strokeStyle='#ffd6e0';ctx.lineWidth=6;ctx.stroke();
   ctx.fillStyle='#e8879f';ctx.font=`26px ${F}`;ctx.textBaseline='top';ctx.fillText('[안녕교회 성경 나무 키우기]',pad,pad);
-  const lv=lvInfo(leaves());const tops={1:G.SEED,2:G.SPROUT,3:G.YOUNG,4:G.YOUNG,5:G.BIG,6:G.BIG,7:G.FLOWER,8:G.FRUIT};
-  drawRows(ctx,plantRows(tops[lv.n],G.POT,14),pad,pad+50,5);
+  const lv=lvInfo(leaves());
+  drawRows(ctx,plantRows(treeTop(leaves()),G.POT,14),pad,pad+50,5);
   ctx.fillStyle='#3a3a3a';ctx.font=`30px ${F}`;ctx.fillText(kdate(d),pad+110,pad+70);
   ctx.fillStyle='#7a6e80';ctx.font=`24px ${F}`;wrapLines(ctx,QM[d].passage,W-pad*2-110).slice(0,3).forEach((l,i)=>ctx.fillText(l,pad+110,pad+118+i*32));
   ctx.fillStyle='#3a3a3a';ctx.font=`30px ${F}`;lines.forEach((l,i)=>ctx.fillText(l,pad,pad+230+i*48));
@@ -406,8 +421,8 @@ async function gardenCard(){
   ctx.save();roundRect(ctx,sx,sy,sw,sh,36);ctx.clip();ctx.fillStyle='#d8ecff';ctx.fillRect(sx,sy,sw,sh*0.58);ctx.fillStyle='#b9e07a';ctx.fillRect(sx,sy+sh*0.58,sw,sh*0.42);
   const got=gotAnimals();
   if(got.includes('fish')){ctx.fillStyle='#9fd0ff';ctx.beginPath();ctx.ellipse(sx+52*k,sy+209*k*230/230,32*k,11*k,0,0,Math.PI*2);ctx.fill()}
-  const lv=lvInfo(leaves());const tops={1:G.SEED,2:G.SPROUT,3:G.YOUNG,4:G.YOUNG,5:G.BIG,6:G.BIG,7:G.FLOWER,8:G.FRUIT};
-  const tr=plantRows(tops[lv.n],G.POT,14),tpx=6*k;drawRows(ctx,tr,sx+sw/2-8*tpx,sy+sh*0.05,tpx);
+  const lv=lvInfo(leaves());
+  const tr=plantRows(treeTop(leaves()),G.POT,14),tpx=6*k;drawRows(ctx,tr,sx+sw/2-8*tpx,sy+sh*0.05,tpx);
   got.forEach(a=>{const [x,y]=POS[a];drawRows(ctx,I[a],sx+x*k,sy+y*(sh/230),(a==='fish'?2:3)*k)});
   ctx.restore();
   ctx.fillStyle='#4f8a22';ctx.font=`34px ${F}`;ctx.fillText(`Lv${lv.n} ${lv.name}`,48,590);
@@ -573,6 +588,7 @@ if(SIM){ // 미리보기용: 읽기 n번, 묵상 m번
   for(let k=0;k<Math.min(m,n);k++){const q=Q[Math.floor(k*step)];S.med[q.date]=q.passage.split(' · ')[0]+'을 읽고 마음에 남은 것을 적었어요.'}
   syncSeen();
 }
+if(NEEDSYNC&&S.onboarded){syncSeen();save()}
 render();
 maybeBackupAsk();
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
