@@ -610,7 +610,11 @@ if(SIM){ // 미리보기용: 읽기 n번, 묵상 m번
 if(NEEDSYNC&&S.onboarded){syncSeen();save()}
 render();
 maybeBackupAsk();
-if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+if('serviceWorker' in navigator&&location.protocol==='https:'){
+  const hadCtrl=!!navigator.serviceWorker.controller;let reloaded=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!hadCtrl||reloaded)return;reloaded=true;if(!document.querySelector('.dim'))location.reload()});
+  navigator.serviceWorker.register('sw.js').then(reg=>{document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')reg.update().catch(()=>{})})}).catch(()=>{});
+}
 </script>
 </body>
 </html>
