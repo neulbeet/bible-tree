@@ -290,6 +290,7 @@ function garden(){
 function guide(){
   const st=(ic,t,d)=>`<div class="step"><span class="ib">${ic}</span><div style="display:flex;flex-direction:column;gap:5px;min-width:0"><div class="nw" style="font-size:15px">${t}</div><div class="sub nw" style="font-size:12px">${d}</div></div></div>`;
   return `<div class="head"><span class="h1">사용법</span></div>
+  ${installRow()}
   <div class="card" style="gap:14px">
   ${st(ico('house',2),'1. 홈에서 오늘 본문 보기','평일마다 새 본문 · 토·일은 쉬어요')}
   ${st(ico('check2',2),'2. 다 읽으면 [말씀 읽기] 누르기',`<span class="row" style="gap:2px">${leaf}+1, 잎이 모이면 나무가 자라요</span>`)}
@@ -298,7 +299,6 @@ function guide(){
   ${st(ico('tree',2),'5. [내 동산] 구경하기','모은 동물 친구를 보고 자랑해요')}</div>
   <div class="card"><div style="font-size:16px;display:flex;align-items:center;gap:10px">${ico('phone',2)}폰을 바꿀 때</div><div class="sub" style="font-size:12px">기록은 이 폰에 저장돼요</div>
   <div style="display:flex;gap:10px"><button class="btn w s" data-act="mkcode">코드 만들기</button><button class="btn w s" data-act="incode">코드 넣기</button></div><button class="btn s" data-act="backup">${ico('share',2)}카톡 나와의 채팅에 보내 두기</button><div class="sub" style="font-size:12px;text-align:center">${S.lastBackup?`마지막으로 보낸 날: ${kdate(S.lastBackup)}`:'아직 보내 둔 적이 없어요'}</div></div>
-  <button class="card link" data-act="install" style="flex-direction:row;padding:14px 18px"><span class="nw" style="font-size:15px;display:flex;align-items:center;gap:10px">${ico('pin',2)}홈 화면에 앱 놓는 법</span><span class="sub">›</span></button>
   <button class="card link" data-act="intro" style="flex-direction:row;padding:14px 18px"><span class="nw" style="font-size:15px;display:flex;align-items:center;gap:10px">${ico('sprout',1.5)}처음 안내 다시 보기</span><span class="sub">›</span></button>
   <div class="sub" style="font-size:11px;text-align:center;line-height:1.6">안녕교회 성경 나무 키우기<br>글꼴: 갈무리(Galmuri, SIL OFL)</div>`;
 }
@@ -481,7 +481,7 @@ const ENV={ios:/iPhone|iPad|iPod/.test(UA)||(/Macintosh/.test(UA)&&navigator.max
   inapp:/KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV|Line\/|DaumApps|everytimeApp|BAND\//i.test(UA)};
 const isStandalone=()=>(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
 let installEvt=null;
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;if(S.onboarded&&tab==='home')render()});
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;if(S.onboarded&&!document.querySelector('.dim'))render()});
 window.addEventListener('appinstalled',()=>{installEvt=null;toast('홈 화면에 추가했어요!');render()});
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persisted().then(p=>{if(!p)navigator.storage.persist()})}catch(e){}
 function safeBanner(){
@@ -491,7 +491,7 @@ function safeBanner(){
   }
   if(isStandalone())return '';
   const until=S.hideInstallUntil||'';if(until&&until>today())return '';
-  return `<div style="display:flex;align-items:center;gap:10px;background:#fff;border:2px solid var(--pink);border-radius:16px;padding:10px 12px"><span>${ico('pin',2)}</span><span style="flex:1;font-size:14px;line-height:1.5">홈 화면에 추가하면<br>기록이 안전해요</span><button class="chip" data-act="install" style="background:#8cc63f;color:#fff;padding:9px 12px">추가하기</button><button class="sub" data-act="hideinst" aria-label="닫기" style="padding:4px 6px;font-size:18px">✕</button></div>`;
+  return `<div style="display:flex;align-items:center;gap:10px;background:#fff;border:2px solid var(--pink);border-radius:16px;padding:10px 12px"><span>${ico('pin',2)}</span><span style="flex:1;font-size:14px;line-height:1.5">앱으로 설치하면<br>기록이 안전해요</span><button class="chip" data-act="install" style="background:#8cc63f;color:#fff;padding:9px 12px">설치하기</button><button class="sub" data-act="hideinst" aria-label="닫기" style="padding:4px 6px;font-size:18px">✕</button></div>`;
 }
 function openOutApp(){
   if(ENV.android){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href.replace(/[?#].*$/,''));return}
@@ -507,10 +507,15 @@ function openInstall(){
   const chrome=box('갤럭시 · 크롬',['① 오른쪽 <b>위 ⋮</b>를 눌러요','② <b>홈 화면에 추가</b>를 눌러요','③ <b>설치</b>를 눌러요','④ 홈 화면에 없으면 앱 목록에서','&nbsp;&nbsp;&nbsp;\'성경 나무\'를 꾹 눌러 옮겨요']);
   const sam=box('갤럭시 · 삼성 인터넷',['① 오른쪽 <b>아래 ≡</b>를 눌러요','② <b>현재 페이지 추가</b>를 눌러요','③ <b>홈 화면</b> → <b>추가</b>를 눌러요']);
   const order=ENV.ios?[ios,chrome,sam]:ENV.samsung?[sam,chrome,ios]:ENV.android?[chrome,sam,ios]:[ios,chrome,sam];
-  const quick=installEvt?`<button class="btn" data-act="doinstall">${ico('pin',2)}바로 추가하기</button><div class="sub" style="font-size:12px;text-align:center">버튼이 안 되면 아래 방법으로 해 주세요</div>`:'';
+  const quick=installEvt?`<button class="btn" data-act="doinstall">${ico('pin',2)}앱으로 설치하기</button><div class="sub" style="font-size:12px;text-align:center">이 버튼이 가장 쉬워요. 안 되면 아래 방법으로</div>`:'';
   sheet(`${shead(ico('pin',2),'홈 화면에 앱 놓기')}${quick}
   <div class="sub" style="font-size:13px;text-align:center">지금 쓰는 폰에 맞는 방법이 맨 위에 있어요</div>${order.join('')}
   <div class="sub" style="font-size:13px;text-align:center;line-height:1.6">홈 화면의 올리 아이콘으로 열면<br>기록이 더 안전하게 지켜져요</div>`);
+}
+function installRow(){
+  if(isStandalone())return `<div class="card" style="flex-direction:row;align-items:center;gap:10px;padding:14px 18px;background:var(--gl)">${ico('check2',2)}<span class="nw" style="font-size:15px">앱으로 설치되어 있어요</span></div>`;
+  if(installEvt)return `<div class="card" style="gap:10px"><div style="font-size:16px;display:flex;align-items:center;gap:10px">${ico('pin',2)}앱으로 설치하기</div><div class="sub" style="font-size:12px">버튼을 누르고 [추가]를 누르면 끝이에요</div><button class="btn" data-act="doinstall">앱으로 설치하기</button><button class="sub" data-act="install" style="font-size:12px;padding:4px">직접 하는 방법 보기</button></div>`;
+  return `<button class="card link" data-act="install" style="flex-direction:row;padding:14px 18px"><span class="nw" style="font-size:15px;display:flex;align-items:center;gap:10px">${ico('pin',2)}홈 화면에 앱 놓는 법</span><span class="sub">›</span></button>`;
 }
 function backupText(){return `[안녕교회 성경 나무 키우기] 내 기록 코드 (${kdate(today())})\n새 폰에서 [사용법] → [코드 넣기]에 붙여 넣으세요.\n\n${makeCode()}`}
 async function sendBackup(){
