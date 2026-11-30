@@ -508,13 +508,14 @@ function openInstall(){
   const sam=box('갤럭시 · 삼성 인터넷',['① 오른쪽 <b>아래 ≡</b>를 눌러요','② <b>현재 페이지 추가</b>를 눌러요','③ <b>홈 화면</b> → <b>추가</b>를 눌러요']);
   const order=ENV.ios?[ios,chrome,sam]:ENV.samsung?[sam,chrome,ios]:ENV.android?[chrome,sam,ios]:[ios,chrome,sam];
   const quick=installEvt?`<button class="btn" data-act="doinstall">${ico('pin',2)}앱으로 설치하기</button><div class="sub" style="font-size:12px;text-align:center">이 버튼이 가장 쉬워요. 안 되면 아래 방법으로</div>`:'';
-  sheet(`${shead(ico('pin',2),'홈 화면에 앱 놓기')}${quick}
+  const iosMove=(ENV.ios&&!isStandalone()&&leaves()+medCount()>0)?`<div class="card" style="gap:10px;background:#fff3e6;border:2px solid #ffd6ad"><div style="font-size:15px;color:#9a4d10">이미 쓴 기록이 있다면 먼저!</div><div style="font-size:13px;line-height:1.7">아이폰은 사파리 기록이 홈 화면 앱으로<br>자동으로 옮겨지지 않아요.<br>① 아래 [코드 복사] → ② 홈 화면에 추가<br>③ 앱에서 [사용법] → [코드 넣기]</div><button class="btn y s" data-act="copycode">${ico('copy',2)}코드 복사</button></div>`:'';
+  sheet(`${shead(ico('pin',2),'홈 화면에 앱 놓기')}${quick}${iosMove}
   <div class="sub" style="font-size:13px;text-align:center">지금 쓰는 폰에 맞는 방법이 맨 위에 있어요</div>${order.join('')}
   <div class="sub" style="font-size:13px;text-align:center;line-height:1.6">홈 화면의 올리 아이콘으로 열면<br>기록이 더 안전하게 지켜져요</div>`);
 }
 function installRow(){
   if(isStandalone())return `<div class="card" style="flex-direction:row;align-items:center;gap:10px;padding:14px 18px;background:var(--gl)">${ico('check2',2)}<span class="nw" style="font-size:15px">앱으로 설치되어 있어요</span></div>`;
-  if(installEvt)return `<div class="card" style="gap:10px"><div style="font-size:16px;display:flex;align-items:center;gap:10px">${ico('pin',2)}앱으로 설치하기</div><div class="sub" style="font-size:12px">버튼을 누르고 [추가]를 누르면 끝이에요</div><button class="btn" data-act="doinstall">앱으로 설치하기</button><button class="sub" data-act="install" style="font-size:12px;padding:4px">직접 하는 방법 보기</button></div>`;
+  if(installEvt)return `<div class="card" style="gap:10px"><div style="font-size:16px;display:flex;align-items:center;gap:10px">${ico('pin',2)}앱으로 설치하기</div><div class="sub" style="font-size:12px">버튼을 누르고 [추가]를 누르면 끝이에요</div><button class="btn" data-act="doinstall">앱으로 설치하기</button></div>`;
   return `<button class="card link" data-act="install" style="flex-direction:row;padding:14px 18px"><span class="nw" style="font-size:15px;display:flex;align-items:center;gap:10px">${ico('pin',2)}홈 화면에 앱 놓는 법</span><span class="sub">›</span></button>`;
 }
 function backupText(){return `[안녕교회 성경 나무 키우기] 내 기록 코드 (${kdate(today())})\n새 폰에서 [사용법] → [코드 넣기]에 붙여 넣으세요.\n\n${makeCode()}`}
@@ -557,6 +558,7 @@ document.addEventListener('click',e=>{
   else if(a==='hideinst'){const d=new Date(dobj(today()).getTime()+7*864e5);S.hideInstallUntil=iso(d);save();render()}
   else if(a==='outapp'){openOutApp()}
   else if(a==='backup'){sendBackup()}
+  else if(a==='copycode'){S.lastBackup=today();save();copy(makeCode())}
   else if(a==='intro'){S.onboarded=false;render();window.scrollTo(0,0)}
   else if(a==='start'){S.onboarded=true;syncSeen();save();tab='home';render();window.scrollTo(0,0)}
 });
