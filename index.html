@@ -528,8 +528,8 @@ function maybeBackupAsk(){
   if(P.get('demo')||P.get('sim')||!S.onboarded)return;
   if(leaves()+medCount()<5)return;
   const t=today(),last=S.lastBackup||'',ask=S.lastBackupAsk||'';
-  if(last&&daysBetween(last,t)<14)return;
-  if(ask&&daysBetween(ask,t)<14)return;
+  if(last&&daysBetween(last,t)<30)return;
+  if(ask&&daysBetween(ask,t)<30)return;
   S.lastBackupAsk=t;save();
   setTimeout(()=>{ if(document.querySelector('.dim'))return;
     modal(`<div style="min-height:80px;display:flex;align-items:center">${sprite(I.phone,6)}</div><div style="font-size:21px">기록을 보관해 둘까요?</div><div class="sub" style="font-size:14px;line-height:1.6">카톡 '나와의 채팅'에 기록 코드를<br>보내 두면 폰을 바꿔도 이어서 해요</div><div style="align-self:stretch;margin-top:6px;display:flex;flex-direction:column;gap:12px"><button class="btn" data-act="backup" data-close>보내 두기</button><button class="sub" data-close style="padding:8px;font-size:14px">다음에 할게요</button></div>`);
