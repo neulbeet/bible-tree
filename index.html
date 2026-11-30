@@ -503,7 +503,7 @@ async function doInstall(){
 }
 function openInstall(){
   const box=(t,lines)=>`<div class="card" style="gap:10px;background:#fff"><div style="font-size:17px">${t}</div><div style="font-size:14px;line-height:1.9">${lines.map(l=>`<div class="nw">${l}</div>`).join('')}</div></div>`;
-  const ios=box('아이폰 · 사파리',['① 아래 <b>공유(□↑)</b>를 눌러요','&nbsp;&nbsp;&nbsp;없으면 <b>⋯</b>를 먼저 눌러요','② <b>홈 화면에 추가</b>를 눌러요','③ 오른쪽 위 <b>추가</b>를 눌러요']);
+  const ios=box('아이폰 · 사파리',['① 아래 <b>공유(□↑)</b>를 눌러요','&nbsp;&nbsp;&nbsp;없으면 오른쪽 아래 <b>⋯</b> 먼저','② <b>홈 화면에 추가</b>를 눌러요','&nbsp;&nbsp;&nbsp;안 보이면 목록을 내려요','③ 오른쪽 위 <b>추가</b>를 눌러요','&nbsp;&nbsp;&nbsp;<b>웹 앱으로 열기</b>는 켠 채로']);
   const chrome=box('갤럭시 · 크롬',['① 오른쪽 <b>위 ⋮</b>를 눌러요','② <b>홈 화면에 추가</b>를 눌러요','③ <b>설치</b>를 눌러요','④ 홈 화면에 없으면 앱 목록에서','&nbsp;&nbsp;&nbsp;\'성경 나무\'를 꾹 눌러 옮겨요']);
   const sam=box('갤럭시 · 삼성 인터넷',['① 오른쪽 <b>아래 ≡</b>를 눌러요','② <b>현재 페이지 추가</b>를 눌러요','③ <b>홈 화면</b> → <b>추가</b>를 눌러요']);
   const order=ENV.ios?[ios,chrome,sam]:ENV.samsung?[sam,chrome,ios]:ENV.android?[chrome,sam,ios]:[ios,chrome,sam];
