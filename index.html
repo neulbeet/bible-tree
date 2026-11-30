@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fff1e6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="성경 나무">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>성경 나무 키우기</title>
+<style>
+@font-face{font-family:'Galmuri11';src:url('Galmuri11-Bold.woff2') format('woff2');font-weight:100 900;font-display:swap}
+:root{--ink:#3a3a3a;--sub:#7a6e80;--pink:#ffb3c7;--pinkd:#e8879f;--cream:#fffaf2;--bg:#fff1e6;--green:#4f8a22;--gl:#eef7df;--late:#fff1c2}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:'Galmuri11',sans-serif;-webkit-text-size-adjust:100%}
+body{background-image:radial-gradient(#ffe2d2 2px,transparent 2px);background-size:26px 26px}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+textarea{font:inherit}
+.nw{white-space:nowrap}
+#app{max-width:440px;margin:0 auto;min-height:100vh;position:relative}
+#main{padding:calc(16px + env(safe-area-inset-top)) 18px calc(112px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
+.head{display:flex;justify-content:space-between;align-items:center;min-height:44px;gap:8px}
+.h1{font-size:24px}
+.card{background:var(--cream);border-radius:24px;padding:18px;box-shadow:0 4px 0 rgba(58,58,58,.06);display:flex;flex-direction:column;gap:12px}
+.chip{display:inline-flex;align-items:center;gap:4px;background:#fff;border-radius:999px;padding:7px 12px;font-size:14px;line-height:1;white-space:nowrap}
+.sub{color:var(--sub)}
+.ico{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;vertical-align:middle}
+.row{display:inline-flex;align-items:center;gap:6px}
+.lcd{background:var(--pink);border-radius:34px;padding:14px;box-shadow:inset -8px -10px 0 var(--pinkd),inset 6px 8px 0 rgba(255,255,255,.5)}
+.lcd-in{background:#cfdcae;border:6px solid var(--cream);border-radius:24px;height:150px;display:flex;align-items:center;justify-content:center;gap:16px;overflow:hidden}
+.bubble{background:#fff;border-radius:14px;padding:10px 12px;font-size:15px;line-height:1.5;box-shadow:0 2px 0 rgba(0,0,0,.08);white-space:nowrap}
+.bar{height:14px;background:#f3e4da;border-radius:99px;overflow:hidden}.bar>i{display:block;height:100%;background:#8cc63f;border-radius:99px}
+.task{width:100%;min-height:66px;background:#fff;border:2px solid #f0d9cc;border-radius:18px;padding:8px 14px;display:flex;align-items:center;gap:12px;text-align:left}
+.task.done{background:var(--gl);border-color:#cfe6b0}
+.box{width:30px;height:30px;border-radius:9px;background:#fff;box-shadow:inset 0 0 0 3px #e3d3c8;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.task.done .box{background:#8cc63f;box-shadow:none}
+.tt{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0}
+.tt b{font-size:17px;font-weight:inherit;white-space:nowrap}
+.tt span{font-size:12px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rw{display:inline-flex;align-items:center;gap:3px;background:var(--gl);color:var(--green);border-radius:999px;padding:6px 10px;font-size:13px;line-height:1;white-space:nowrap}
+.task.done .rw{background:#fff}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:60px;border-radius:20px;font-size:20px;background:#8cc63f;color:#fff;box-shadow:0 5px 0 #5a9a2a}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #5a9a2a}
+.btn.y{background:#ffc93c;color:var(--ink);box-shadow:0 5px 0 #e0a92a}
+.btn.w{background:#fff;color:var(--ink);box-shadow:0 5px 0 #f0d9cc;font-size:17px}
+.btn.s{height:50px;font-size:16px}
+.orange{display:flex;align-items:center;gap:10px;width:100%;background:#fff3e6;border:2px solid #ffd6ad;border-radius:16px;padding:12px 14px;font-size:14px;color:#c0651a;white-space:nowrap;text-align:left}
+.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:440px;background:var(--cream);border-top:2px solid #f3e4da;display:flex;gap:6px;padding:10px 14px calc(14px + env(safe-area-inset-bottom));z-index:5}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 0 8px;border-radius:18px;font-size:14px;color:#9a8f9e}
+.tab.on{background:#ffe1ea;color:var(--ink)}
+.tab .ti{height:36px;display:flex;align-items:center}
+.dim{position:fixed;inset:0;background:rgba(58,58,58,.45);z-index:10;display:flex;align-items:flex-end;justify-content:center}
+.sheet{width:100%;max-width:440px;max-height:92vh;overflow:auto;background:var(--cream);border-radius:30px 30px 0 0;padding:14px 22px calc(28px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px;animation:up .2s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+.handle{width:48px;height:5px;border-radius:9px;background:#e3d3c8;align-self:center}
+.shead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.shead .t{font-size:21px;display:flex;align-items:center;gap:10px}
+.x{font-size:22px;color:var(--sub);padding:4px 8px}
+.dim.center{align-items:center;padding:24px}
+.modal{width:100%;max-width:360px;background:var(--cream);border-radius:30px;padding:26px 22px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;box-shadow:0 8px 0 rgba(0,0,0,.12);animation:pop .25s ease-out}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+.ta{width:100%;background:#fff;border:2px solid #f0d9cc;border-radius:18px;padding:14px;min-height:170px;font-size:16px;line-height:1.6;color:var(--ink);resize:none;outline:none}
+.ta:focus{border-color:var(--pink)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.wd{text-align:center;font-size:13px;color:var(--sub);height:20px}
+.cell{border-radius:12px;height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:14px}
+.cell .m{height:18px;display:flex;align-items:center;gap:2px}
+.cell.read{background:var(--gl)}.cell.late{background:var(--late)}.cell.miss{background:#ffe6cc;color:#c0651a}
+.cell.today{box-shadow:inset 0 0 0 2px var(--pinkd);background:#fff;color:var(--pinkd)}
+.cell.we{color:#c9bfc6}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.acell{border-radius:16px;padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;background:#f6ede6}
+.acell.got{background:var(--gl)}.acell.cur{background:#fff;box-shadow:inset 0 0 0 3px var(--pink)}
+.acell .n{font-size:12px;white-space:nowrap}.acell .s{font-size:11px;white-space:nowrap;color:#b3a8b6}
+.acell.got .s,.acell.cur .s{color:var(--green)}
+.scene{position:relative;width:100%;aspect-ratio:314/230;border-radius:20px;overflow:hidden;background:linear-gradient(#d8ecff 0 58%,#b9e07a 58% 100%)}
+.scene .a{position:absolute;transform:translate(0,0)}
+.scene .a.hop{animation:hop 2.4s ease-in-out infinite}
+@keyframes hop{0%,80%,100%{transform:translateY(0)}88%{transform:translateY(-6px)}}
+.step{display:flex;gap:12px;align-items:center}
+.step .ib{width:40px;height:40px;border-radius:12px;background:var(--bg);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.toast{position:fixed;left:50%;bottom:calc(120px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:999px;font-size:15px;z-index:30;white-space:nowrap;animation:pop .2s}
+.ent{background:var(--cream);border-radius:24px;padding:14px 16px;box-shadow:0 4px 0 rgba(58,58,58,.06);display:flex;flex-direction:column;gap:8px}
+.ent .txt{font-size:15px;line-height:1.6;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere}
+.link{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left}
+.opt{display:flex;align-items:center;gap:14px;width:100%;background:#fff;border:2px solid #f0d9cc;border-radius:18px;padding:14px 16px;text-align:left}
+img.share{width:100%;border-radius:18px;display:block;image-rendering:pixelated}
+</style>
+</head>
+<body>
+<div id="app"><div id="main"></div><nav class="tabs" id="tabs"></nav></div>
+<script>
+const DATA={"I":{"leaf":[".....KKK","...KKGGK","..KGGGLK",".KGGLGGK",".KGLGGK.","KGLKKK..","KLK.....","K......."],"check":["........KK",".......KWK","......KWK.","K....KWK..","KWK.KWK...",".KWKWK....","..KWK.....","...K......"],"check2":["........KK",".......KGK","......KGK.","K....KGK..","KGK.KGK...",".KGKGK....","..KGK.....","...K......"],"share":["....KK....","...KAAK...","..KAAAAK..",".KKKAAKKK.","...KAAK...","...KAAK...","K..KKKK..K","K........K","K........K","KKKKKKKKKK"],"down":["...KGGK...","...KGGK...","...KGGK...",".KKKGGKKK.","..KGGGGK..","...KGGK...","K...KK...K","K........K","K........K","KKKKKKKKKK"],"copy":["..KKKKKKK.","..KEEEEEK.","KKKKKKKEK.","KEEEEEKEK.","KEKKKEKEK.","KEEEEEKEK.","KEKKKEKKK.","KEEEEEK...","KKKKKKK..."],"pencil":[".......KK.","......KPPK",".....KYKPK","....KYYYK.","...KYYYK..","..KYYYK...",".KEYYK....",".KEEK.....",".KKK......"],"heart":[".KK..KK.","KPPKKPPK","KPWPPPPK","KPPPPPPK",".KPPPPK.","..KPPK..","...KK..."],"zz":["ZZZZ....","..Z.....",".Z......","ZZZZ.ZZZ","......Z.",".....Z..",".....ZZZ"],"drop":["...K...","..KAK..",".KAAAK.",".KAaAK.","KAAaAAK","KAAAAAK","KAAAAAK",".KAAAK.","..KKK.."],"house":[".....KK.....","....KRRK....","...KRRRRK...","..KRRRRRRK..",".KRRRRRRRRK.","KKKKKKKKKKKK",".KEEEEEEEEK.",".KAAEEEDDEK.",".KAAEEEDDEK.",".KEEEEEDDEK.",".KKKKKKKKKK."],"cal":["..K.....K...",".KKKKKKKKKK.",".KRRRRRRRRK.",".KRRRRRRRRK.",".KKKKKKKKKK.",".KWWWWWWWWK.",".KWKWKWKWWK.",".KWWWWWWWWK.",".KWKWKWGGWK.",".KWWWWWGGWK.",".KKKKKKKKKK."],"lamb":["....WWW.WWW....","...WWWWWWWWW...","..WWKKKKKKKWW..",".WWKSSSSSSSKWW.",".KKSSKSSSKSSKK.","..KSSKSSSKSSK..","..KSPSSSSSPSK..","..KSSSSKSSSSK..","...KSSSSSSSK...","..WWKKKKKKKWW..",".WWWWWWWWWWWWW.",".WWWWWWWWWWWWW.","..KK.KK.KK.KK.."],"q":["...KKKKKK...",".KKYYYYYYKK.",".KYYYKKKYYK.","KYYYKYYYKYYK","KYYYYYYYKYYK","KYYYYYYKYYYK","KYYYYYKYYYYK","KYYYYYKYYYYK",".KYYYYYYYYK.",".KKYYYKYYKK.","...KKKKKK..."],"book":[".KKKK..KKKK.","KEEEEKKEEEEK","KEKKEKKEKKEK","KEEEEKKEEEEK","KEKKEKKEKKEK","KEEEEKKEEEEK","KEKKEKKEEEEK","KEEEEKKEEEEK","KKKKKKKKKKKK"],"map":["KKKKKKKKKKKK","KLLLKGGGKLLK","KLRLKGGGKLLK","KLLLKGGGKLLK","KLLKKGGGKLLK","KLLLKGGKKLLK","KLLLKGGGKLRK","KKKKKKKKKKKK"],"medal":[".KK....KK.",".KAK..KAK.","..KAKKAK..","...KAAK...","..KKKKKK..",".KYYYYYYK.","KYYWYYYYYK","KYWYYYYYYK","KYYYYYYYYK",".KYYYYYYK.","..KKKKKK.."],"phone":["KKKKKKKK","KAAAAAAK","KAaAAAAK","KAAAAAAK","KAAAAAAK","KAAAAAAK","KAAAAAAK","KKKKKKKK","KWWWWWWK","KWWKKWWK","KKKKKKKK"],"pin":["..KKKK..",".KRRRRK.",".KRWRRK.",".KRRRRK.","..KRRK..",".KKKKKK.","KRRRRRRK",".KKKKKK.","...KK...","...KK...","...K...."],"lock":["..KKKKKK..",".KK....KK.",".K......K.",".K......K.","KKKKKKKKKK","KDDDDDDDDK","KDDDKKDDDK","KDDDKKDDDK","KDDDDDDDDK","KKKKKKKKKK"],"dove":["....KKKKK.......","...KWWWWWK......","..KWWWWWWWK.....","..KWKWWWKWK.LL..","..KWWWWWWWKYGL..","..KWPWWWPWK.L...",".KWWWWWWWWWK....","KWWWWWWWWWWWK...","KWWKWWWWWKWWK...",".KWWWWWWWWWK....","..KKKKKKKKK.....","...Y.....Y......"],"bee":["..KK....KK..",".KWWK..KWWK.",".KWWKKKKWWK.","...KYYYYK...","..KYKYYKYK..","..KYPYYPYK..","..KKKKKKKK..","..KYYYYYYK..","...KKKKKK...",".....KK....."],"deer":["B.B......B.B",".BB......BB.","..BB....BB..","...KKKKKK...","..KDDDDDDK..",".KDKDDDDKDK.",".KDDDDDDDDK.",".KPDDDDDDPK.","..KDDKKDDK..","...KDDDDK...","....KKKK...."],"raven":["...KKKK.....","..KNNNNK....",".KNWKNNNK...","KYYNNNNNK...",".KNNNNNNNK..","..KNNNNNNNK.","..KNNNNNNNNK","...KNNNNNNK.","....KKKKKK..",".....Y..Y..."],"lion":["...OOOOOO...",".OOOOOOOOOO.","OOOKKKKKKOOO","OOKYYYYYYKOO","OKYKYYYYKYKO","OKYYYYYYYYKO","OKYPYKKYPYKO","OOKYYYYYYKOO",".OOKKKKKKOO.","...OOOOOO..."],"fish":["...KKKKK....",".KKAAAAAK..K","KAKAAAAAAKKK","KAAAAaAAAAAK","KAAAAaAAAKKK",".KKAAAAAK..K","...KKKKK...."],"eagle":["....KKKK....","...KWWWWK...","...KKWWKK...","....KYYK....","KK.KBBBBK.KK","KBKBBBBBBKBK","KBBBBBBBBBBK",".KBBBBBBBBK.","..KKBBBBKK..","....KYYK....","....Y..Y...."],"fire":["....KK....","...KOOK...","..KOOOK.K.","..KOOOOKOK",".KOOYOOOOK",".KOYYYOOOK","KOOYYYYOOK","KOYYWYYYOK","KOYYWWYYOK",".KOYYYYOK.","..KKKKKK.."],"scroll":[".KKKKKKKKKK.","KDDKEEEEEEEK","KDDKEKKKKEEK",".KKKEEEEEEEK","...KEKKKKKEK","...KEEEEEEEK","...KEKKKEEEK","...KEEEEEEEK","...KKKKKKKKK"],"hundred":[".R..RRR..RRR.","RR.R...RR...R",".R.R...RR...R",".R.R...RR...R",".R.R...RR...R","RRR.RRR..RRR."],"crown":[".K...KK...K.","KYK.KYYK.KYK","KYYKYYYYKYYK","KYYYYYYYYYYK","KYYRYYYYRYYK","KYYYYYYYYYYK","KKKKKKKKKKKK"],"moon":["...KKKK...",".KKYYNNKK.",".KYYYNNNK.","KYYYYNNNNK","KYYYYNNNNK","KYYYYNNNNK","KYYYYNNNNK",".KYYYNNNK.",".KKYYNNKK.","...KKKK..."],"cross":["..KKKK..","..KYYK..","..KYYK..","KKKYYKKK","KYYYYYYK","KKKYYKKK","..KYYK..","..KYYK..","..KYYK..","..KYYK..","..KKKK.."],"flag":["K.........","KKKKKKKKKK","KWWKKWWKKK","KWWKKWWKKK","KKKWWKKWWK","KKKWWKKWWK","KKKKKKKKKK","K.........","K.........","K.........","K........."],"sprout":["..LLL......LLL..",".LGGGL....LGGGL.","..LGGGLggLGGGL..",".......gg.......",".......gg......."],"ant":["...K....K...","....K..K....","....KNNK....","...KNWNNK...","...KNNNNK...","KK..KNNK..KK","..KKNNNNKK..",".K.KNNNNK.K.","K...KNNK...K","....KKKK...."],"sparrow":["....KKKK....","...KBBBBK...","..KBWKBBBK..",".YYBBBBBBK..","..KBEEBBBBK.","..KEEEEBBBBK","...KEEEBBBK.","....KKKKKK..",".....Y..Y..."],"rooster":["...R.R......","..RRRR......","..KWWK......",".KWKWWK.....","YYWWWWK..OO.",".RKWWWWK.OOO","..KWWWWWKKO.","..KWWWWWWWK.","...KWWWWWK..","....KKKKK...",".....Y.Y...."],"donkey":[".KK......KK.",".KQK....KQK.",".KQK....KQK.","..KQKKKKQK..","..KQQQQQQK..",".KQKQQQQKQK.",".KQQQQQQQQK.",".KQPQQQQPQK.","..KEEEEEEK..","..KEKEEKEK..","...KKKKKK..."],"camel":["....KKK.......","...KDDDK...KK.","..KDDDDDK.KDDK",".KDDDDDDDKDKDK",".KDDDDDDDDDDK.",".KDDDDDDDDDK..","..KKDKKKDKK...","...KDK.KDK....","...KDK.KDK....","...KK..KK....."],"whale":["..A.A.........","...A..........","..KKKKKK......",".KAAAAAAKK..KK","KAKAAAAAAAKKAK","KAAAAAAAAAAAK.","KaaaaaAAAAAK..",".KaaaaaaKKK...","..KKKKKK......"],"horse":["..KK....KK..","..KWKKKKWK..",".KYYWWWWYYK.",".KYWWWWWWYK.",".KWKWWWWKWK.",".KWWWWWWWWK.","..KWWWWWWK..","..KWWWWWWK..","..KPWWWWPK..","..KEEEEEEK..","..KEKEEKEK..","...KKKKKK..."],"tree":["....KKKK....","..KKGGGGKK..",".KGGLGGGGGK.","KGGLGGGGgGGK","KGGGGGgGGGGK",".KGGgGGGGGK.","..KKKBBKKK..",".....BB.....",".....BB.....","....BBBB...."]},"PAL":{"K":"#3a3a3a","W":"#ffffff","G":"#8cc63f","g":"#5a9a2a","L":"#b9e07a","P":"#ff9fb3","S":"#f6dcc0","Y":"#ffc93c","O":"#ff9a3c","C":"#ffd23f","E":"#fff6dd","D":"#e8c99a","B":"#a0703c","T":"#f2a07b","V":"#6e4f9e","b":"#8a6a4a","Z":"#7a8cff","R":"#ff7b7b","A":"#6fb6ff","a":"#cfe8ff","N":"#5a5a6e","Q":"#c9c0c4"},"G":{"POT":["..KbbbbbbbbbbK..","..KTTTTTTTTTTK..","...KTTTTTTTTK...","...KTKTTTTKTK...","...KPTTTTTTPK...","...KTTTKKTTTK...","....KTTTTTTK....",".....KKKKKK....."],"POT_SAD":["..KbbbbbbbbbbK..","..KTTTTTTTTTTK..","...KTTTTTTTTK...","...KTKTTTTKTK...","...KPTTTTTTPK...","...KTTTTTTTTK...","....KTTKKTTK....",".....KKKKKK....."],"POT_SLEEP":["..KbbbbbbbbbbK..","..KTTTTTTTTTTK..","...KTTTTTTTTK...","...KTKKTTKKTK...","...KPTTTTTTPK...","...KTTTKKTTTK...","....KTTTTTTK....",".....KKKKKK....."],"SEED":["......KKKK......",".....KDDDDK.....","......KKKK......"],"WILT":[".......gg.......","...LGGLggLGGL...","..LGGL.gg.LGGL..",".LLL...gg...LLL."],"YOUNG":["......KKKK......","....KKGGGGKK....","...KGGLLGGGGK...","..KGGLGGGGGGGK..","..KGGGGGGGgGGK..","...KGGGGgGGGK...","....KKKBBKKK....",".......BB.......",".......BB......."],"BIG":[".....KKKKKK.....","...KKGGGGGGKK...","..KGGLLGGGGGGK..",".KGGLGGGGGGgGGK.",".KGGGGGGgGGGGGK.","KGGGgGGGGGGGLGGK","KGGGGGGGGGGGGGGK",".KGGGGgGGGGGGGK.","..KKGGGGGGGGKK..","....KKKBBKKK....",".......BB.......","......BBBB......"],"FLOWER":[".....KKKKKK.....","...KKGGEGGGKK...","..KGGLLGGGEGGK..",".KGELGGGGGGgEGK.",".KGGGGEGgGGEGGK.","KGGGgYGGGEGGLGGK","KGEGGGGGGGGGGEGK",".KGGGGgGEGGGGGK.","..KKGGGGGGGGKK..","....KKKBBKKK....",".......BB.......","......BBBB......"],"FRUIT":["....Y......Y....","..Y..........Y..",".....KKKKKK.....","...KKGGGGGGKK...","..KGGLLGGVGGGK..",".KGVLGGGGGGgVGK.",".KGGGGVGgGGVGGK.","KGGGgGGGGVGGLGGK","KGVGGGVGGGGGGVGK",".KGGGGgGVGGGGGK.","..KKGGGGGGGGKK..","....KKKBBKKK....",".......BB.......","......BBBB......"],"SLEEPTOP":["..........Z.Z...",".........Z......","..LGGGLggLGGGL..",".......gg.......",".......gg......."],"SPROUT":["..LLL......LLL..",".LGGGL....LGGGL.","..LGGGLggLGGGL..",".......gg.......",".......gg......."]}};
+const QRAW=[["2026-12-01","창세기 1-5장"],["2026-12-02","창세기 6-10장"],["2026-12-03","창세기 11장 · 욥기 1-4장"],["2026-12-04","욥기 5-8장"],["2026-12-07","욥기 9-12장"],["2026-12-08","욥기 13-17장"],["2026-12-09","욥기 18-22장"],["2026-12-10","욥기 23-27장"],["2026-12-11","욥기 28-32장"],["2026-12-14","욥기 33-37장"],["2026-12-15","욥기 38-42장"],["2026-12-16","창세기 12-16장"],["2026-12-17","창세기 17-21장"],["2026-12-18","창세기 22-26장"],["2026-12-21","창세기 27-31장"],["2026-12-22","창세기 32-36장"],["2026-12-23","창세기 37-41장"],["2026-12-24","창세기 42-46장"],["2026-12-25","창세기 47-50장"],["2026-12-28","출애굽기 1-5장"],["2026-12-29","출애굽기 6-10장"],["2026-12-30","출애굽기 11-15장"],["2026-12-31","출애굽기 16-20장"],["2027-01-01","출애굽기 21-25장"],["2027-01-04","출애굽기 26-30장"],["2027-01-05","출애굽기 31-35장"],["2027-01-06","출애굽기 36-40장"],["2027-01-07","레위기 1-5장"],["2027-01-08","레위기 6-10장"],["2027-01-11","레위기 11-15장"],["2027-01-12","레위기 16-20장"],["2027-01-13","레위기 21-25장"],["2027-01-14","레위기 26-27장 · 민수기 1-2장"],["2027-01-15","민수기 3-6장"],["2027-01-18","민수기 7-9장"],["2027-01-19","민수기 10-13장"],["2027-01-20","민수기 14-17장"],["2027-01-21","민수기 18-21장"],["2027-01-22","민수기 22-25장"],["2027-01-25","민수기 26-29장"],["2027-01-26","민수기 30-33장"],["2027-01-27","민수기 34-36장 · 신명기 1장"],["2027-01-28","신명기 2-6장"],["2027-01-29","신명기 7-11장"],["2027-02-01","신명기 12-16장"],["2027-02-02","신명기 17-21장"],["2027-02-03","신명기 22-26장"],["2027-02-04","신명기 27-29장"],["2027-02-05","신명기 30-34장"],["2027-02-08","시편 90편 · 여호수아 1-3장"],["2027-02-09","여호수아 4-7장"],["2027-02-10","여호수아 8-11장"],["2027-02-11","여호수아 12-15장"],["2027-02-12","여호수아 16-19장"],["2027-02-15","여호수아 20-23장"],["2027-02-16","여호수아 24장 · 사사기 1-3장"],["2027-02-17","사사기 4-7장"],["2027-02-18","사사기 8-12장"],["2027-02-19","사사기 13-17장"],["2027-02-22","사사기 18-21장 · 룻기 1장"],["2027-02-23","룻기 2-4장 · 사무엘상 1장"],["2027-02-24","사무엘상 2-5장"],["2027-02-25","사무엘상 6-9장"],["2027-02-26","사무엘상 10-13장"],["2027-03-01","사무엘상 14-17장"],["2027-03-02","사무엘상 18-20장 · 시편 11편"],["2027-03-03","시편 59편 · 사무엘상 21-23장"],["2027-03-04","사무엘상 24장 · 시편 91, 7, 27, 31편"],["2027-03-05","시편 34, 52, 56, 120, 140-141편"],["2027-03-08","시편 142편 · 사무엘상 25-27장"],["2027-03-09","시편 17, 35, 54, 63편 · 사무엘상 28장"],["2027-03-10","사무엘상 29-31장 · 시편 18편"],["2027-03-11","시편 121, 123-125, 128-129편"],["2027-03-12","시편 130편 · 사무엘하 1-3장"],["2027-03-15","사무엘하 4장 · 시편 6, 8-10, 14편"],["2027-03-16","시편 16, 19, 21편 · 역대상 1-2장"],["2027-03-17","시편 43-45, 49, 84-85편"],["2027-03-18","시편 87편 · 역대상 3-5장 · 시편 73편"],["2027-03-19","시편 77-78편 · 역대상 6장"],["2027-03-22","시편 81, 88, 92-93편 · 역대상 7장"],["2027-03-23","역대상 8-10장 · 시편 102-103편"],["2027-03-24","시편 104편 · 사무엘하 5장 · 역대상 11-12장 · 시편 133편"],["2027-03-25","시편 106-107편 · 역대상 13-15장"],["2027-03-26","역대상 16장 · 시편 1-2, 15, 22-23편"],["2027-03-29","시편 24, 47, 68, 89, 96, 100편"],["2027-03-30","시편 101, 105, 132편 · 사무엘하 6-7장"],["2027-03-31","역대상 17장 · 시편 25, 29, 33, 36, 39편"],["2027-04-01","사무엘하 8-9장 · 역대상 18장 · 시편 50편"],["2027-04-02","시편 53, 60, 75편 · 사무엘하 10장 · 역대상 19장"],["2027-04-05","시편 20, 65-67, 69-70편"],["2027-04-06","사무엘하 11-12장 · 역대상 20장 · 시편 32편"],["2027-04-07","시편 51, 86, 122편 · 사무엘하 13-14장"],["2027-04-08","사무엘하 15장 · 시편 3-4, 12-13, 28편"],["2027-04-09","시편 55편 · 사무엘하 16-18장"],["2027-04-12","시편 26, 40, 58, 61-62, 64편"],["2027-04-13","사무엘하 19-21장 · 시편 5편"],["2027-04-14","시편 38, 41-42편 · 사무엘하 22-23장"],["2027-04-15","시편 57, 95, 97-99편 · 사무엘하 24장"],["2027-04-16","역대상 21-22장 · 시편 30, 108-110편"],["2027-04-19","역대상 23-25장 · 시편 131, 138편"],["2027-04-20","시편 139, 143-145편 · 역대상 26-27장"],["2027-04-21","역대상 28-29장 · 시편 127, 111-112편"],["2027-04-22","시편 113-118편"],["2027-04-23","열왕기상 1-2장 · 시편 37, 71, 94편"],["2027-04-26","시편 119편"],["2027-04-27","열왕기상 3-4장 · 역대하 1장 · 시편 72편"],["2027-04-28","아가 1-5장"],["2027-04-29","아가 6-8장 · 잠언 1-2장"],["2027-04-30","잠언 3-7장"],["2027-05-03","잠언 8-12장"],["2027-05-04","잠언 13-17장"],["2027-05-05","잠언 18-22장"],["2027-05-06","잠언 23-24장 · 열왕기상 5-6장"],["2027-05-07","역대하 2-3장 · 열왕기상 7장 · 역대하 4장"],["2027-05-10","열왕기상 8장 · 역대하 5-7장 · 시편 136편"],["2027-05-11","시편 134, 146-150편"],["2027-05-12","열왕기상 9장 · 역대하 8장 · 잠언 25-26장"],["2027-05-13","잠언 27-29장 · 전도서 1장"],["2027-05-14","전도서 2-6장"],["2027-05-17","전도서 7-11장"],["2027-05-18","전도서 12장 · 열왕기상 10-11장 · 역대하 9장"],["2027-05-19","잠언 30-31장 · 열왕기상 12-13장"],["2027-05-20","열왕기상 14장 · 역대하 10-12장"],["2027-05-21","열왕기상 15장 · 역대하 13-15장"],["2027-05-24","역대하 16장 · 열왕기상 16장 · 역대하 17장 · 열왕기상 17장"],["2027-05-25","열왕기상 18-21장"],["2027-05-26","열왕기상 22장 · 역대하 18-20장"],["2027-05-27","역대하 21-23장 · 오바댜 1장 · 시편 82편"],["2027-05-28","시편 83편 · 열왕기하 1-3장"],["2027-05-31","열왕기하 4-7장"],["2027-06-01","열왕기하 8-11장"],["2027-06-02","열왕기하 12-13장 · 역대하 24장 · 열왕기하 14장"],["2027-06-03","역대하 25장 · 요나 1-4장"],["2027-06-04","열왕기하 15장 · 역대하 26장 · 이사야 1-2장"],["2027-06-07","이사야 3-7장"],["2027-06-08","이사야 8장 · 아모스 1-4장"],["2027-06-09","아모스 5-9장"],["2027-06-10","역대하 27장 · 이사야 9-12장"],["2027-06-11","미가 1-5장"],["2027-06-14","미가 6-7장 · 역대하 28장 · 열왕기하 16장"],["2027-06-15","열왕기하 17장 · 이사야 13-15장"],["2027-06-16","이사야 16-19장"],["2027-06-17","이사야 20-23장"],["2027-06-18","이사야 24-27장"],["2027-06-21","열왕기하 18장 · 역대하 29-31장"],["2027-06-22","시편 48편 · 호세아 1-4장"],["2027-06-23","호세아 5-9장"],["2027-06-24","호세아 10-14장"],["2027-06-25","이사야 28-32장"],["2027-06-28","이사야 33-37장"],["2027-06-29","이사야 38-39장 · 시편 76편 · 이사야 40-41장"],["2027-06-30","이사야 42-46장"],["2027-07-01","이사야 47-48장 · 열왕기하 19장 · 시편 46, 80편"],["2027-07-02","시편 135편 · 이사야 49-52장"],["2027-07-05","이사야 53-56장"],["2027-07-06","이사야 57-61장"],["2027-07-07","이사야 62-66장"],["2027-07-08","열왕기하 20-21장 · 역대하 32-33장"],["2027-07-09","나훔 1-3장 · 열왕기하 22장"],["2027-07-12","열왕기하 23장 · 역대하 34-35장 · 스바냐 1장"],["2027-07-13","스바냐 2-3장 · 예레미야 1-3장"],["2027-07-14","예레미야 4-8장"],["2027-07-15","예레미야 9-13장"],["2027-07-16","예레미야 14-18장"],["2027-07-19","예레미야 19-23장"],["2027-07-20","예레미야 24-28장"],["2027-07-21","예레미야 29-33장"],["2027-07-22","예레미야 34-37장"],["2027-07-23","예레미야 38-40장 · 시편 74, 79편"],["2027-07-26","열왕기하 24-25장 · 역대하 36장 · 하박국 1장"],["2027-07-27","하박국 2-3장 · 예레미야 41-42장"],["2027-07-28","예레미야 43-47장"],["2027-07-29","예레미야 48-52장"],["2027-07-30","예레미야애가 1-5장"],["2027-08-02","에스겔 1-4장"],["2027-08-03","에스겔 5-8장"],["2027-08-04","에스겔 9-13장"],["2027-08-05","에스겔 14-18장"],["2027-08-06","에스겔 19-23장"],["2027-08-09","에스겔 24-28장"],["2027-08-10","에스겔 29-33장"],["2027-08-11","에스겔 34-38장"],["2027-08-12","에스겔 39-43장"],["2027-08-13","에스겔 44-48장"],["2027-08-16","요엘 1-3장 · 다니엘 1-2장"],["2027-08-17","다니엘 3-7장"],["2027-08-18","다니엘 8-12장"],["2027-08-19","에스라 1-4장"],["2027-08-20","에스라 5-6장 · 시편 137편 · 학개 1-2장"],["2027-08-23","스가랴 1-4장"],["2027-08-24","스가랴 5-9장"],["2027-08-25","스가랴 10-14장"],["2027-08-26","에스더 1-5장"],["2027-08-27","에스더 6-10장"],["2027-08-30","에스라 7-10장"],["2027-08-31","느헤미야 1-4장"],["2027-09-01","느헤미야 5-8장"],["2027-09-02","느헤미야 9-12장"],["2027-09-03","느헤미야 13장 · 시편 126편 · 말라기 1-3장"],["2027-09-06","말라기 4장 · 누가복음 1장 · 요한복음 1장"],["2027-09-07","마태복음 1장 · 누가복음 2장 · 마태복음 2-3장"],["2027-09-08","마가복음 1장 · 누가복음 3장 · 마태복음 4장 · 누가복음 4장"],["2027-09-09","누가복음 5장 · 요한복음 2-4장"],["2027-09-10","마태복음 8장 · 마가복음 2장 · 요한복음 5장 · 마태복음 12장"],["2027-09-13","마가복음 3장 · 누가복음 6장 · 마태복음 5-6장"],["2027-09-14","마태복음 7, 9장 · 누가복음 7장 · 마태복음 11장"],["2027-09-15","누가복음 11장 · 마태복음 13장 · 누가복음 8장 · 마가복음 4장"],["2027-09-16","마가복음 5장 · 마태복음 10, 14장 · 마가복음 6장"],["2027-09-17","누가복음 9장 · 요한복음 6장 · 마태복음 15장 · 마가복음 7장"],["2027-09-20","마태복음 16장 · 마가복음 8장 · 마태복음 17장 · 마가복음 9장"],["2027-09-21","마태복음 18장 · 요한복음 7-9장"],["2027-09-22","요한복음 10장 · 누가복음 10, 12-13장"],["2027-09-23","누가복음 14-17장"],["2027-09-24","요한복음 11장 · 누가복음 18장 · 마태복음 19장 · 마가복음 10장"],["2027-09-27","마태복음 20-21장 · 누가복음 19장 · 마가복음 11장"],["2027-09-28","요한복음 12장 · 마태복음 22장 · 마가복음 12장 · 마태복음 23장"],["2027-09-29","누가복음 20-21장 · 마가복음 13장 · 마태복음 24장"],["2027-09-30","마태복음 25-26장 · 마가복음 14장"],["2027-10-01","누가복음 22장 · 요한복음 13-14장"],["2027-10-04","요한복음 15-17장 · 마태복음 27장"],["2027-10-05","마가복음 15장 · 누가복음 23장 · 요한복음 18-19장"],["2027-10-06","마태복음 28장 · 마가복음 16장 · 누가복음 24장 · 요한복음 20장"],["2027-10-07","요한복음 21장 · 사도행전 1-3장"],["2027-10-08","사도행전 4-7장"],["2027-10-11","사도행전 8-11장"],["2027-10-12","사도행전 12-14장 · 야고보서 1장"],["2027-10-13","야고보서 2-5장"],["2027-10-14","사도행전 15-16장 · 갈라디아서 1-2장"],["2027-10-15","갈라디아서 3-6장"],["2027-10-18","사도행전 17장 · 데살로니가전서 1-3장"],["2027-10-19","데살로니가전서 4-5장 · 데살로니가후서 1-3장"],["2027-10-20","사도행전 18-19장 · 고린도전서 1-2장"],["2027-10-21","고린도전서 3-6장"],["2027-10-22","고린도전서 7-11장"],["2027-10-25","고린도전서 12-16장"],["2027-10-26","고린도후서 1-4장"],["2027-10-27","고린도후서 5-8장"],["2027-10-28","고린도후서 9-13장"],["2027-10-29","로마서 1-4장"],["2027-11-01","로마서 5-9장"],["2027-11-02","로마서 10-14장"],["2027-11-03","로마서 15-16장 · 사도행전 20-21장"],["2027-11-04","사도행전 22-25장"],["2027-11-05","사도행전 26-28장 · 골로새서 1장"],["2027-11-08","골로새서 2-4장 · 빌레몬서 1장"],["2027-11-09","에베소서 1-5장"],["2027-11-10","에베소서 6장 · 빌립보서 1-4장"],["2027-11-11","디모데전서 1-4장"],["2027-11-12","디모데전서 5-6장 · 디도서 1-3장"],["2027-11-15","베드로전서 1-5장"],["2027-11-16","히브리서 1-4장"],["2027-11-17","히브리서 5-8장"],["2027-11-18","히브리서 9-13장"],["2027-11-19","디모데후서 1-4장"],["2027-11-22","베드로후서 1-3장 · 유다서 1장"],["2027-11-23","요한일서 1-5장"],["2027-11-24","요한이서 1장 · 요한삼서 1장 · 요한계시록 1-2장"],["2027-11-25","요한계시록 3-7장"],["2027-11-26","요한계시록 8-12장"],["2027-11-29","요한계시록 13-17장"],["2027-11-30","요한계시록 18-22장"]];
+const {I,PAL,G}=DATA;
+// ---------- pixel sprites ----------
+function sprite(rows,px,gray){
+  const w=Math.max(...rows.map(r=>r.length)),h=rows.length;let paths='';
+  for(const c in PAL){let d='';rows.forEach((r,y)=>{let x=0;while(x<r.length){if(r[x]===c){const s=x;while(x<r.length&&r[x]===c)x++;d+=`M${s} ${y}h${x-s}v1h-${x-s}z`}else x++}});if(d)paths+=`<path d="${d}" fill="${PAL[c]}"/>`}
+  return `<svg width="${w*px}" height="${h*px}" viewBox="0 0 ${w} ${h}" shape-rendering="crispEdges" aria-hidden="true"${gray?' style="filter:grayscale(1);opacity:.55"':''}>${paths}</svg>`;
+}
+const ico=(n,px=2,gray=false)=>`<span class="ico">${sprite(I[n],px,gray)}</span>`;
+function padTop(top,h){const t=top.map(r=>r.padEnd(16,'.'));while(t.length<h)t.unshift('.'.repeat(16));return t}
+function plantRows(top,pot,h){return (h?padTop(top,h):top.map(r=>r.padEnd(16,'.'))).concat(pot||G.POT)}
+const plant=(top,pot,px,h)=>sprite(plantRows(top,pot,h),px);
+const leaf=ico('leaf',2), heart=ico('heart',2);
+// ---------- game data ----------
+const WD='일월화수목금토';
+const STAGES=[
+ {end:19,name:'창조와 족장',a:'dove',k:'비둘기',story:'노아에게 올리브잎을 물어 왔어요',ref:'창세기 8:11'},
+ {end:50,name:'출애굽과 광야',a:'lamb',k:'어린양',story:'어린양의 피를 보고 재앙이 넘어갔어요',ref:'출애굽기 12:13'},
+ {end:60,name:'가나안 정복과 사사',a:'bee',k:'꿀벌',story:'주의 말씀이 꿀보다 달아요',ref:'시편 119:103'},
+ {end:121,name:'통일 왕국',a:'deer',k:'사슴',story:'사슴이 시냇물을 찾듯 주님을 찾아요',ref:'시편 42:1'},
+ {end:173,name:'분열 왕국',a:'raven',k:'까마귀',story:'엘리야에게 떡과 고기를 날라 왔어요',ref:'열왕기상 17:6'},
+ {end:199,name:'포로와 귀환',a:'lion',k:'사자',story:'사자의 입을 막아 다니엘을 지키셨어요',ref:'다니엘 6:22'},
+ {end:222,name:'예수 그리스도의 생애',a:'fish',k:'물고기',story:'물고기 두 마리로 오천 명이 먹었어요',ref:'요한복음 6:9'},
+ {end:261,name:'초대교회와 하나님 나라',a:'eagle',k:'독수리',story:'독수리처럼 새 힘을 얻어요',ref:'이사야 40:31'}];
+const SHORT=['창조','출애굽','가나안','통일 왕국','분열 왕국','포로·귀환','예수님','초대교회'];
+const BONUS=[
+ {n:5,a:'ant',k:'개미',story:'부지런한 개미에게 지혜를 배워요',ref:'잠언 6:6'},
+ {n:15,a:'sparrow',k:'참새',story:'참새 한 마리도 하나님이 돌보세요',ref:'마태복음 10:29'},
+ {n:30,a:'rooster',k:'수탉',story:'닭 울 때 베드로가 주님 말씀을 기억했어요',ref:'누가복음 22:61'},
+ {n:60,a:'donkey',k:'나귀',story:'예수님이 나귀를 타고 오셨어요',ref:'마태복음 21:5'},
+ {n:100,a:'camel',k:'낙타',story:'리브가가 낙타에게도 물을 주었어요',ref:'창세기 24:19'},
+ {n:150,a:'horse',k:'흰 말',story:'흰 말을 타고 다시 오실 예수님',ref:'요한계시록 19:11'}];
+const LV=[[0,'새싹 순례자'],[10,'씨 뿌리는 사람'],[35,'올리브나무지기'],[70,'광야의 여행자'],[115,'왕국의 파수꾼'],[165,'등불 든 제자'],[215,'복음의 항해자'],[261,'말씀 완주자']];
+const LVMSG=['','새싹이 돋았어요','어린 나무로 자랐어요','가지가 쑥쑥 뻗었어요','큰 나무가 되었어요','잎이 무성해졌어요','꽃이 피었어요','올리브 열매가 맺혔어요'];
+const BADGES=[
+ {e:'fire',k:'첫걸음',how:'말씀 5번 읽기',ok:()=>leaves()>=5},
+ {e:'scroll',k:'광야통과',how:'스테이지 2 끝내기',ok:()=>stageDone(1)},
+ {e:'heart',k:'묵상수집가',how:'묵상 30개 쓰기',ok:()=>medCount()>=30},
+ {e:'hundred',k:'100일',how:'말씀 100번 읽기',ok:()=>leaves()>=100},
+ {e:'crown',k:'왕국마스터',how:'스테이지 4 끝내기',ok:()=>stageDone(3)},
+ {e:'moon',k:'반환점',how:'말씀 131번 읽기',ok:()=>leaves()>=131},
+ {e:'cross',k:'복음완주',how:'스테이지 7 끝내기',ok:()=>stageDone(6)},
+ {e:'flag',k:'완독!',how:'261일 모두 읽기',ok:()=>leaves()>=261}];
+const Q=QRAW.map((q,i)=>{const day=i+1;const st=STAGES.findIndex(s=>day<=s.end);return {date:q[0],passage:q[1].replace(/-/g,'–'),day,st}});
+const QM=Object.fromEntries(Q.map(q=>[q.date,q]));
+const FIRST=Q[0].date, LAST=Q[Q.length-1].date;
+// ---------- state ----------
+const P=new URLSearchParams(location.search);
+const KEY=(P.get('demo')||P.get('sim'))?'olitree.demo':'olitree.v1';
+function blank(){return {v:1,onboarded:false,read:{},med:{},seen:{lv:1,st:[],bo:[],done:false}}}
+let S;try{S=JSON.parse(localStorage.getItem(KEY))||blank()}catch(e){S=blank()}
+S=Object.assign(blank(),S);S.seen=Object.assign(blank().seen,S.seen||{});
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('저장이 안 됐어요. 저장 공간을 확인해 주세요')}}
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+function today(){const t=P.get('today');if(/^\d{4}-\d\d-\d\d$/.test(t||''))return t;const sm=(P.get('sim')||'').match(/^(\d+)-/);if(sm&&QRAW[+sm[1]])return QRAW[+sm[1]][0];return iso(new Date())}
+const dobj=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const kdate=s=>{const d=dobj(s);return `${d.getMonth()+1}월 ${d.getDate()}일(${WD[d.getDay()]})`};
+const leaves=()=>Object.keys(S.read).filter(d=>QM[d]).length;
+const medCount=()=>Object.keys(S.med).filter(d=>QM[d]&&S.med[d].trim()).length;
+function lvInfo(l){let n=0;LV.forEach((x,i)=>{if(l>=x[0])n=i});return {n:n+1,name:LV[n][1],next:n<7?LV[n+1][0]:261}}
+function stageRange(k){const start=k?STAGES[k-1].end+1:1;return [start,STAGES[k].end]}
+function stageProg(k){const [a,b]=stageRange(k);let c=0;for(let d=a;d<=b;d++)if(S.read[Q[d-1].date])c++;return [c,b-a+1]}
+const stageDone=k=>{const [c,t]=stageProg(k);return c===t};
+const missed=()=>Q.filter(q=>q.date<today()&&!S.read[q.date]);
+const isWeekend=s=>{const w=dobj(s).getDay();return w===0||w===6};
+// ---------- ui helpers ----------
+let tab='home', sub=null, viewMonth=null;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2000)}
+function closeLayer(){document.querySelectorAll('.dim').forEach(e=>e.remove())}
+function sheet(html){closeLayer();const d=document.createElement('div');d.className='dim';d.innerHTML=`<div class="sheet" role="dialog"><div class="handle"></div>${html}</div>`;d.addEventListener('click',e=>{if(e.target===d)closeLayer()});document.body.appendChild(d);return d}
+function modal(html,onClose){const d=document.createElement('div');d.className='dim center';d.innerHTML=`<div class="modal" role="dialog">${html}</div>`;d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-close]')){d.remove();onClose&&onClose()}});document.body.appendChild(d)}
+const shead=(ic,t)=>`<div class="shead"><span class="t">${ic}${t}</span><button class="x" data-close aria-label="닫기" onclick="closeLayer()">✕</button></div>`;
+function lcd(sp,bub){return `<div class="lcd"><div class="lcd-in">${sp}<div class="bubble">${bub}</div></div></div>`}
+function plantFor(n,mood){
+  const tops={1:G.SEED,2:G.SPROUT,3:G.YOUNG,4:G.YOUNG,5:G.BIG,6:G.BIG,7:G.FLOWER,8:G.FRUIT};
+  let top=tops[n],pot=G.POT;
+  if(mood==='sad'){pot=G.POT_SAD;if(n===2)top=G.WILT}
+  if(mood==='sleep'){pot=G.POT_SLEEP;if(n===2)top=G.SLEEPTOP}
+  return plant(top,pot,n<=2?6:5);
+}
+function bar(){const l=leaves(),v=lvInfo(l);const pct=v.n===8?100:Math.round(l/v.next*100);
+  return `<div style="display:flex;flex-direction:column;gap:8px"><div style="display:flex;justify-content:space-between;align-items:center;font-size:14px;gap:8px"><span class="nw" style="color:var(--green)">Lv${v.n} ${v.name}</span><span class="sub row nw" style="gap:4px">${leaf}${v.n===8?`${l} · 최고 레벨!`:`${l} / ${v.next}`}</span></div><div class="bar"><i style="width:${pct}%"></i></div></div>`}
+function passageHTML(p){const segs=p.split(' · ');const fs=segs.length===1?30:segs.length===2?24:20;return `<div style="display:flex;flex-direction:column;gap:4px">${segs.map(s=>`<div class="nw" style="font-size:${fs}px;line-height:1.15">${s}</div>`).join('')}</div>`}
+function taskRows(q){
+  const r=!!S.read[q.date], m=!!(S.med[q.date]||'').trim();
+  const box=on=>`<span class="box">${on?ico('check',2):''}</span>`;
+  const rw=(ic,on)=>`<span class="rw">${ic}+1${on?' 받음':''}</span>`;
+  const late=r&&S.read[q.date]>q.date;
+  return `<button class="task ${r?'done':''}" data-act="read" data-d="${q.date}">${box(r)}<span class="tt"><b>말씀 읽기</b><span>${r?(late?'나중에 읽었어요':'읽었어요!'):'다 읽으면 눌러요'}</span></span>${rw(leaf,r)}</button>
+  <button class="task ${m?'done':''}" data-act="med" data-d="${q.date}">${box(m)}<span class="tt"><b>오늘의 묵상</b><span>${m?'“'+esc(S.med[q.date].trim().split('\n')[0])+'”':'눌러서 써요'}</span></span>${rw(ico('heart',2),m)}<span style="color:#c3b6bd">›</span></button>`;
+}
+function questCard(q,label='오늘의 퀘스트'){
+  return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:15px;color:var(--pinkd)">${label}</span><span class="chip" style="background:var(--bg);color:var(--sub)">${q.day}일차</span></div>
+  ${passageHTML(q.passage)}<div class="nw sub" style="font-size:13px">스테이지 ${q.st+1} · ${STAGES[q.st].name}</div><div style="height:2px;background:#f3e4da;margin:2px 0"></div>${taskRows(q)}</div>`;
+}
+// ---------- screens ----------
+function home(){
+  const t=today(), q=QM[t], l=leaves(), v=lvInfo(l), mis=missed().length;
+  let mood='', bub='오늘 말씀<br>읽어 줄래요?';
+  if(l>=261){bub='열매가<br>맺혔어요!'}
+  else if(q&&S.read[t]){bub=`냠냠!<br><span class="row" style="gap:2px">고마워요 ${heart}</span>`}
+  else if(mis>0){mood='sad';bub='목말라요…<br>물 주세요'}
+  else if(isWeekend(t)){mood='sleep';bub='쿨쿨…<br>오늘은 쉬어요'}
+  else if(t<FIRST){bub='곧 만나요!<br>같이 자라요'}
+  else if(v.n===7){bub='꽃이<br>피었어요!'}
+  let h=`<div class="head"><span class="h1 nw" style="font-size:22px">성경 나무 키우기</span><span class="sub nw" style="font-size:14px">${kdate(t)}</span></div>`;
+  h+=lcd(plantFor(v.n,mood),bub)+bar();
+  if(l>=261) h+=`<div style="display:flex;align-items:center;justify-content:center;gap:10px;background:#ffe1ea;border-radius:16px;padding:12px;font-size:15px;color:#c0506e" class="nw">${ico('crown',2)}성경 1독 완주! 축하해요${ico('crown',2)}</div>`;
+  if(q){ if(mis>0) h+=`<button class="orange" data-act="tab" data-t="record">${ico('drop',2)}<span style="flex:1">밀린 퀘스트 ${mis}개 · 읽으러 가기</span><span>›</span></button>`; h+=questCard(q); }
+  else if(t<FIRST){const f=Q[0];h+=`<div class="card" style="align-items:center;text-align:center;padding:24px 18px"><div style="font-size:19px">${kdate(FIRST)}에 시작해요</div><div class="sub" style="font-size:13px">첫 퀘스트: ${f.passage}</div></div>`}
+  else if(t>LAST){h+=`<div class="card" style="align-items:center;text-align:center;padding:24px 18px"><div style="font-size:19px">${l>=261?'1년 통독을 마쳤어요!':'통독 기간이 끝났어요'}</div><div class="sub" style="font-size:13px">${l>=261?'내 동산에서 친구들을 만나 보세요':'밀린 퀘스트는 기록에서 읽을 수 있어요'}</div>${mis?`<button class="orange" data-act="tab" data-t="record">${ico('drop',2)}<span style="flex:1">밀린 퀘스트 ${mis}개 읽기</span><span>›</span></button>`:''}</div>`}
+  else {h+=`<div class="card" style="align-items:center;text-align:center;padding:24px 18px"><div style="font-size:20px">오늘은 쉬는 날이에요</div><div class="sub" style="font-size:13px">토·일에는 퀘스트가 없어요</div>${mis?`<button class="orange" data-act="tab" data-t="record">${ico('drop',2)}<span style="flex:1">밀린 퀘스트 ${mis}개 읽기</span><span>›</span></button>`:''}</div>`}
+  return h;
+}
+function monthsList(){const out=[];let d=new Date(2026,11,1);while(d<=new Date(2027,10,1)){out.push([d.getFullYear(),d.getMonth()]);d=new Date(d.getFullYear(),d.getMonth()+1,1)}return out}
+function record(){
+  if(sub==='notes') return notes();
+  const t=today(); const ms=monthsList();
+  if(!viewMonth){const d=dobj(t<FIRST?FIRST:t>LAST?LAST:t);viewMonth=[d.getFullYear(),d.getMonth()]}
+  const idx=ms.findIndex(m=>m[0]===viewMonth[0]&&m[1]===viewMonth[1]);
+  const [y,m]=viewMonth;
+  const nav=`<span class="chip" style="gap:4px;padding:4px"><button data-act="mon" data-v="-1" style="padding:6px 10px;${idx<=0?'opacity:.25':''}" aria-label="이전 달">‹</button><span>${y}년 ${m+1}월</span><button data-act="mon" data-v="1" style="padding:6px 10px;${idx>=ms.length-1?'opacity:.25':''}" aria-label="다음 달">›</button></span>`;
+  let cells=[...'일월화수목금토'].map(x=>`<div class="wd">${x}</div>`).join('');
+  const first=new Date(y,m,1).getDay(), nd=new Date(y,m+1,0).getDate();
+  cells+='<div></div>'.repeat(first);
+  let rd=0,tot=0,md=0;
+  for(let d=1;d<=nd;d++){
+    const ds=`${y}-${pad(m+1)}-${pad(d)}`, q=QM[ds], w=(first+d-1)%7;
+    let cls='cell',mk='';
+    if(!q){cls+=w===0||w===6?' we':'';cells+=`<div class="${cls}"><span>${d}</span><span class="m"></span></div>`;continue}
+    const r=S.read[ds], me=(S.med[ds]||'').trim();
+    if(ds<=t){tot++; if(r)rd++;}
+    if(me)md++;
+    if(ds===t&&!r){cls+=' today';mk=me?ico('heart',2):'<span style="font-size:11px">오늘</span>'}
+    else if(r){cls+=r>ds?' late':' read';mk=leaf+(me?ico('heart',2):'')}
+    else if(ds<t){cls+=' miss';mk=ico('drop',2)+(me?ico('heart',2):'')}
+    else if(me){mk=ico('heart',2)}
+    cells+=`<button class="${cls}" data-act="day" data-d="${ds}"><span>${d}</span><span class="m">${mk}</span></button>`;
+  }
+  const mis=missed();
+  let h=`<div class="head"><span class="h1">기록</span>${nav}</div>
+  <div class="card"><div class="cal">${cells}</div>
+  <div style="display:flex;flex-direction:column;gap:8px;font-size:12px"><div style="display:flex;justify-content:center;gap:14px"><span class="row" style="gap:4px">${ico('leaf',1.5)}<span class="sub">읽음</span></span><span class="row" style="gap:4px">${ico('heart',1.6)}<span class="sub">묵상</span></span><span class="row" style="gap:4px">${ico('drop',1.5)}<span style="color:#c0651a">안 읽음</span></span></div>
+  <div style="display:flex;justify-content:center;gap:14px"><span class="row" style="gap:4px"><i style="width:14px;height:14px;border-radius:4px;background:var(--gl)"></i><span class="sub">당일에 읽음</span></span><span class="row" style="gap:4px"><i style="width:14px;height:14px;border-radius:4px;background:var(--late)"></i><span class="sub">나중에 읽음</span></span></div></div>
+  <div class="sub" style="font-size:12px;text-align:center;background:var(--bg);border-radius:10px;padding:8px">날짜를 누르면 그날 퀘스트를 할 수 있어요</div></div>`;
+  h+=`<div class="card" style="flex-direction:row;justify-content:space-around;text-align:center;padding:16px"><div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:22px">${rd}<span class="sub" style="font-size:13px"> / ${tot}일</span></span><span class="sub" style="font-size:12px">이번 달 읽음</span></div><div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:22px">${md}<span class="sub" style="font-size:13px">개</span></span><span class="sub" style="font-size:12px">이번 달 묵상</span></div></div>`;
+  if(mis.length){h+=`<div style="background:#fff3e6;border:2px solid #ffd6ad;border-radius:24px;padding:14px 18px;display:flex;flex-direction:column;gap:10px"><div class="nw" style="font-size:16px;color:#c0651a;display:flex;align-items:center;gap:8px">${ico('drop',2)}밀린 퀘스트 ${mis.length}개 · 목말라요</div>`+
+    mis.slice(0,5).map(q=>`<button class="link" data-act="day" data-d="${q.date}" style="font-size:15px;gap:8px"><span class="nw" style="overflow:hidden;text-overflow:ellipsis">${dobj(q.date).getMonth()+1}/${dobj(q.date).getDate()} · ${q.passage.split(' · ')[0]}${q.passage.includes(' · ')?' 외':''}</span><span class="chip" style="background:#ffc93c">읽기</span></button>`).join('')+
+    (mis.length>5?`<div class="sub" style="font-size:12px;text-align:center">달력에서 나머지 ${mis.length-5}개도 볼 수 있어요</div>`:'')+`</div>`}
+  h+=`<button class="card link" data-act="notes" style="flex-direction:row"><span style="font-size:18px;display:flex;align-items:center;gap:10px">${ico('book',2)}내 묵상 노트</span><span class="sub" style="font-size:14px">${medCount()}개 모음 ›</span></button>`;
+  return h;
+}
+function medList(){return Q.filter(q=>(S.med[q.date]||'').trim())}
+function notes(){
+  const list=medList().reverse();
+  let h=`<div class="head"><button style="font-size:24px;display:flex;align-items:center;gap:10px" data-act="back"><span class="sub">‹</span>내 묵상 노트</button><span class="chip">${list.length}개</span></div>`;
+  if(!list.length) return h+`<div class="card" style="align-items:center;text-align:center;padding:30px 18px"><div style="font-size:18px">아직 쓴 묵상이 없어요</div><div class="sub" style="font-size:13px">홈에서 [오늘의 묵상]을 눌러 써 보세요</div></div>`;
+  h+=`<button class="btn w s" data-act="export" style="border:2px solid #f0d9cc;box-shadow:none">${ico('down',2)}전체 내보내기</button>`;
+  h+=list.map(q=>`<div class="ent"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><button data-act="med" data-d="${q.date}" style="display:flex;flex-direction:column;gap:5px;text-align:left;min-width:0"><span style="font-size:15px">${kdate(q.date)}</span><span class="sub ps" style="font-size:12px;line-height:1.5">${q.passage.split(' · ').map(x=>`<span class="nw">${x}</span>`).join(' · ')}</span></button><button class="chip" style="background:var(--bg);gap:6px" data-act="share" data-d="${q.date}">${ico('share',1.6)}공유</button></div><div class="txt">${esc(S.med[q.date].trim())}</div></div>`).join('');
+  return h;
+}
+const POS={dove:[12,22],raven:[64,6],eagle:[212,6],bee:[262,40],lamb:[8,138],deer:[264,128],lion:[214,146],fish:[38,203],ant:[112,200],sparrow:[152,202],rooster:[62,150],donkey:[226,186],camel:[262,190],horse:[186,190]};
+function gotAnimals(){const a=[];STAGES.forEach((s,k)=>{if(stageDone(k))a.push(s.a)});const mc=medCount();BONUS.forEach(b=>{if(mc>=b.n)a.push(b.a)});return a}
+function scene(){
+  const v=lvInfo(leaves()), got=gotAnimals();
+  const pond=got.includes('fish')?`<span style="position:absolute;left:${20/3.14}%;top:${198/2.3}%;width:${64/3.14}%;height:${22/2.3}%;background:#9fd0ff;border-radius:50%"></span>`:'';
+  const an=got.map((a,i)=>{const [x,y]=POS[a];const px=a==='fish'?2:3;return `<button class="a hop" data-act="animal" data-a="${a}" style="left:${x/3.14}%;top:${y/2.3}%;animation-delay:${(i*0.37)%2.4}s" aria-label="동물">${sprite(I[a],px)}</button>`}).join('');
+  const tops={1:G.SEED,2:G.SPROUT,3:G.YOUNG,4:G.YOUNG,5:G.BIG,6:G.BIG,7:G.FLOWER,8:G.FRUIT};
+  return `<div class="scene" id="scene">${pond}<span style="position:absolute;left:50%;top:5%;transform:translateX(-50%)">${sprite(plantRows(tops[v.n],G.POT,14),6)}</span>${an}</div>`;
+}
+function garden(){
+  const l=leaves(),v=lvInfo(l),got=gotAnimals(),mc=medCount();
+  const bOk=BADGES.filter(b=>b.ok()).length;
+  const stat=(a,b)=>`<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px"><span class="nw" style="font-size:17px">${a}</span><span class="sub nw" style="font-size:11px">${b}</span></div>`;
+  let h=`<div class="head"><span class="h1">내 동산</span><button class="chip" data-act="brag" style="background:#8cc63f;color:#fff;box-shadow:0 3px 0 #5a9a2a;gap:6px;padding:9px 14px">${ico('share',1.6)}자랑하기</button></div>
+  <div class="card" style="padding:14px">${scene()}<div style="display:flex">${stat('Lv'+v.n,v.name)}${stat(got.length+' / 14','동물 친구')}${stat(bOk+' / 8','배지')}</div></div>
+  <div class="sub" style="font-size:12px;text-align:center">${got.length?'동물을 누르면 성경 이야기가 나와요':'말씀을 읽고 묵상하면 동물 친구가 찾아와요'}</div>`;
+  const curSt=STAGES.findIndex((s,k)=>!stageDone(k));
+  h+=`<div class="card"><div style="display:flex;flex-direction:column;gap:6px"><div style="font-size:17px;display:flex;align-items:center;gap:10px">${ico('map',2)}스테이지 친구</div><div class="sub nw" style="font-size:12px">한 구간을 다 읽으면 찾아와요</div></div><div class="grid4">`+
+   STAGES.map((s,k)=>{const ok=stageDone(k),cur=k===curSt;const [c,tt]=stageProg(k);return `<button class="acell ${ok?'got':cur?'cur':''}" data-act="animal" data-a="${s.a}"><span style="height:28px;display:flex;align-items:center">${ico(s.a,2,!ok)}</span><span class="n">${ok?s.k:SHORT[k]}</span><span class="s">${ok?'친구!':cur?c+'/'+tt:(k+1)+'구간'}</span></button>`}).join('')+`</div></div>`;
+  const curB=BONUS.findIndex(b=>mc<b.n);
+  h+=`<div class="card"><div style="display:flex;flex-direction:column;gap:6px"><div style="font-size:17px;display:flex;align-items:center;gap:10px">${ico('heart',2.5)}보너스 친구</div><div class="sub nw" style="font-size:12px">묵상이 쌓이면 찾아와요 · 지금 ${mc}개</div></div><div class="grid3">`+
+   BONUS.map((b,k)=>{const ok=mc>=b.n,cur=k===curB;return `<button class="acell ${ok?'got':cur?'cur':''}" data-act="animal" data-a="${b.a}"><span style="height:28px;display:flex;align-items:center">${ico(b.a,2,!ok)}</span><span class="n">${ok?b.k:'???'}</span><span class="s">${ok?'친구!':'묵상 '+b.n}</span></button>`}).join('')+`</div></div>`;
+  h+=`<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:17px;display:flex;align-items:center;gap:10px">${ico('medal',2)}배지</span><span class="sub" style="font-size:13px">${bOk} / 8</span></div><div class="grid4" style="gap:12px 4px">`+
+   BADGES.map((b,k)=>{const ok=b.ok();return `<button data-act="badge" data-i="${k}" style="display:flex;flex-direction:column;align-items:center;gap:6px"><span style="width:50px;height:50px;border-radius:50%;background:${ok?'#fff2a8':'#f0e6df'};display:flex;align-items:center;justify-content:center">${ico(b.e,2,!ok)}</span><span class="nw" style="font-size:11px;color:${ok?'var(--ink)':'#a89dab'}">${b.k}</span></button>`}).join('')+`</div><div class="sub" style="font-size:12px;text-align:center">배지를 누르면 받는 방법이 나와요</div></div>`;
+  return h;
+}
+function guide(){
+  const st=(ic,t,d)=>`<div class="step"><span class="ib">${ic}</span><div style="display:flex;flex-direction:column;gap:5px;min-width:0"><div class="nw" style="font-size:15px">${t}</div><div class="sub nw" style="font-size:12px">${d}</div></div></div>`;
+  return `<div class="head"><span class="h1">사용법</span></div>
+  <div class="card" style="gap:14px">
+  ${st(ico('house',2),'1. 홈에서 오늘 본문 보기','평일마다 새 본문 · 토·일은 쉬어요')}
+  ${st(ico('check2',2),'2. 다 읽으면 [말씀 읽기] 누르기',`<span class="row" style="gap:2px">${leaf}+1, 잎이 모이면 나무가 자라요</span>`)}
+  ${st(ico('heart',2.5),'3. [오늘의 묵상] 눌러 쓰기','묵상이 쌓이면 보너스 친구가 와요')}
+  ${st(ico('cal',2),'4. [기록]에서 밀린 날 읽기','나중에 읽어도 그날 칸에 채워져요')}
+  ${st(ico('tree',2),'5. [내 동산] 구경하기','모은 동물 친구를 보고 자랑해요')}</div>
+  <div class="card"><div style="font-size:16px;display:flex;align-items:center;gap:10px">${ico('phone',2)}폰을 바꿀 때</div><div class="sub" style="font-size:12px">기록은 이 폰에 저장돼요</div>
+  <div style="display:flex;gap:10px"><button class="btn w s" data-act="mkcode">코드 만들기</button><button class="btn w s" data-act="incode">코드 넣기</button></div></div>
+  <button class="card link" data-act="install" style="flex-direction:row;padding:14px 18px"><span class="nw" style="font-size:15px;display:flex;align-items:center;gap:10px">${ico('pin',2)}홈 화면에 앱 놓는 법</span><span class="sub">›</span></button>
+  <button class="card link" data-act="intro" style="flex-direction:row;padding:14px 18px"><span class="nw" style="font-size:15px;display:flex;align-items:center;gap:10px">${ico('sprout',1.5)}처음 안내 다시 보기</span><span class="sub">›</span></button>
+  <div class="sub" style="font-size:11px;text-align:center;line-height:1.6">안녕교회 성경 나무 키우기<br>글꼴: 갈무리(Galmuri, SIL OFL)</div>`;
+}
+function intro(){
+  const st=(ic,t,d)=>`<div style="display:flex;gap:14px;align-items:center;background:var(--cream);border-radius:20px;padding:14px 16px;box-shadow:0 4px 0 rgba(58,58,58,.06)"><span style="width:44px;height:44px;border-radius:14px;background:var(--bg);display:flex;align-items:center;justify-content:center;flex-shrink:0">${ic}</span><div style="display:flex;flex-direction:column;gap:6px"><div class="nw" style="font-size:16px">${t}</div><div class="sub nw" style="font-size:13px">${d}</div></div></div>`;
+  return `<div style="display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:10px"><div style="font-size:14px;color:var(--pinkd)">안녕교회</div><div style="font-size:26px">성경 나무 키우기</div></div>
+  ${lcd(plant(G.SEED,G.POT,6,5),'안녕하세요!<br>저는 올리예요.<br>같이 자라요!')}
+  <div style="font-size:17px;text-align:center;padding:4px 0">이렇게 하면 돼요</div>
+  ${st(ico('check2',3),'1. 오늘 말씀을 읽어요','다 읽고 [말씀 읽기]를 눌러요')}
+  ${st(ico('heart',4),'2. 오늘의 묵상을 써요','쌓이면 보너스 동물 친구가 와요')}
+  ${st(ico('leaf',4),'3. 잎이 모이면 올리가 자라요','다 읽으면 올리브 열매가 맺혀요')}
+  <div style="margin-top:6px"><button class="btn" data-act="start">시작하기</button></div>
+  <div class="sub" style="font-size:12px;text-align:center">사용법은 [사용법] 탭에서 다시 볼 수 있어요</div>`;
+}
+function tabs(){
+  const T=[['home','house',3,'홈'],['record','cal',3,'기록'],['garden','tree',3,'내 동산'],['guide','q',3,'사용법']];
+  $('#tabs').style.display=S.onboarded?'flex':'none';
+  $('#tabs').innerHTML=T.map(([k,i,px,l])=>`<button class="tab ${tab===k?'on':''}" data-act="tab" data-t="${k}"><span class="ti">${ico(i,px)}</span><span>${l}</span></button>`).join('');
+}
+function render(){
+  const m=$('#main');
+  m.innerHTML=!S.onboarded?intro():tab==='home'?home():tab==='record'?record():tab==='garden'?garden():guide();
+  tabs();
+}
+// ---------- actions ----------
+function snapshot(){return {lv:lvInfo(leaves()).n,st:STAGES.map((s,k)=>stageDone(k)),mc:medCount(),done:leaves()>=261}}
+function celebrate(){
+  const now=snapshot(), queue=[];
+  if(now.lv>S.seen.lv){queue.push(modalShow('레벨 업!',plant(({3:G.YOUNG,4:G.YOUNG,5:G.BIG,6:G.BIG,7:G.FLOWER,8:G.FRUIT,2:G.SPROUT})[now.lv],G.POT,5),`Lv${now.lv} ${LV[now.lv-1][1]}`,LVMSG[now.lv-1]));S.seen.lv=now.lv}
+  now.st.forEach((d,k)=>{if(d&&!S.seen.st.includes(k)){S.seen.st.push(k);const s=STAGES[k];queue.push(modalShow(`스테이지 ${k+1} 클리어!`,sprite(I[s.a],7),`${s.k}${josa(s.k)} 찾아왔어요`,k<7?`다음은 스테이지 ${k+2} · ${STAGES[k+1].name}`:'모든 스테이지를 마쳤어요!'))}});
+  BONUS.forEach((b,k)=>{if(now.mc>=b.n&&!S.seen.bo.includes(k)){S.seen.bo.push(k);queue.push(modalShow('보너스 친구!',sprite(I[b.a],7),`${b.k}${josa(b.k)} 찾아왔어요`,`묵상 ${b.n}개를 모았어요`))}});
+  if(now.done&&!S.seen.done){S.seen.done=true;queue.push(modalShow('축하해요!',plant(G.FRUIT,G.POT,5),'성경 1독 완주!','올리브 열매가 맺혔어요'))}
+  save();
+  const next=()=>{const f=queue.shift();if(f)f(next)};
+  next();
+}
+function showModal(title,sp,l1,l2,next){modal(`<div style="font-size:15px;color:var(--pinkd)">${title}</div><div style="min-height:120px;display:flex;align-items:center">${sp}</div><div class="nw" style="font-size:22px">${l1}</div><div class="sub" style="font-size:14px;line-height:1.5">${l2}</div><div style="align-self:stretch;margin-top:6px"><button class="btn" data-close>좋아요</button></div>`,next)}
+const modalShow=(t,sp,a,b)=>(next)=>showModal(t,sp,a,b,next);
+const josa=w=>((w.charCodeAt(w.length-1)-44032)%28)?'이':'가';
+function syncSeen(){const n=snapshot();S.seen={lv:n.lv,st:n.st.map((d,k)=>d?k:-1).filter(k=>k>=0),bo:BONUS.map((b,k)=>n.mc>=b.n?k:-1).filter(k=>k>=0),done:n.done}}
+function toggleRead(d){
+  if(d>today()){toast('아직 날짜가 안 됐어요');return}
+  if(S.read[d]){delete S.read[d];save();refresh();toast('읽음 표시를 지웠어요');return}
+  S.read[d]=today();save();refresh();celebrate();
+}
+function refresh(){render(); const ds=document.querySelector('.dim .sheet[data-day]'); if(ds){openDay(ds.dataset.day)}}
+function openMed(d){
+  const q=QM[d];
+  const sh=sheet(`${shead(ico('heart',2.5),'오늘의 묵상')}<div class="sub nw" style="font-size:14px;overflow:hidden;text-overflow:ellipsis">${q.passage.split(' · ').length>2?q.passage.split(' · ').slice(0,2).join(' · ')+' 외':q.passage} · ${kdate(d)}</div>
+  <textarea class="ta" id="medta" placeholder="말씀을 읽고 마음에 남은 것을&#10;자유롭게 적어 보세요" maxlength="2000">${esc(S.med[d]||'')}</textarea>
+  <button class="btn y" id="medsave"><span class="row" style="gap:10px">저장하기<span class="rw" style="background:#fff">${ico('heart',2)}+1</span></span></button>
+  ${S.med[d]?'<button class="sub" id="meddel" style="font-size:13px;padding:6px">이 묵상 지우기</button>':''}`);
+  sh.querySelector('#medsave').onclick=()=>{const v=sh.querySelector('#medta').value.trim();if(v)S.med[d]=v;else delete S.med[d];save();closeLayer();refresh();if(v){toast('저장했어요');celebrate()}};
+  const del=sh.querySelector('#meddel');if(del)del.onclick=()=>{if(confirm('이 묵상을 지울까요?')){delete S.med[d];save();closeLayer();refresh();toast('지웠어요')}};
+}
+function openDay(d){
+  const q=QM[d];if(!q)return;
+  const fut=d>today();
+  const sh=sheet(`${shead(ico('cal',2),kdate(d))}${fut?`<div class="sub" style="font-size:13px">아직 날짜가 안 됐어요 · 미리 보기</div>`:''}
+  <div style="display:flex;flex-direction:column;gap:10px">${passageHTML(q.passage)}<div class="nw sub" style="font-size:13px">${q.day}일차 · 스테이지 ${q.st+1} · ${STAGES[q.st].name}</div></div>${fut?'':taskRows(q)}`);
+  sh.querySelector('.sheet').dataset.day=d;
+}
+function shareText(d){return `[안녕교회 성경 나무 키우기]\n${kdate(d)} · ${QM[d].passage}\n${S.med[d].trim()}`}
+async function shareFile(blob,name,text){
+  try{const f=new File([blob],name,{type:blob.type});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text});return true}}catch(e){if(e&&e.name==='AbortError')return true}
+  return false;
+}
+async function shareTextOnly(text){
+  try{if(navigator.share){await navigator.share({text});return}}catch(e){if(e&&e.name==='AbortError')return}
+  copy(text);
+}
+function copy(text){
+  const done=()=>toast('복사했어요. 원하는 곳에 붙여 넣으세요');
+  if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(text).then(done,()=>fallbackCopy(text,done))}else fallbackCopy(text,done);
+}
+function fallbackCopy(text,done){const t=document.createElement('textarea');t.value=text;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();try{document.execCommand('copy');done()}catch(e){toast('복사가 안 됐어요')}t.remove()}
+// ----- canvas drawing -----
+function drawRows(ctx,rows,x,y,px,gray){rows.forEach((r,j)=>{[...r].forEach((c,i)=>{if(c!=='.'&&PAL[c]){ctx.fillStyle=PAL[c];ctx.fillRect(Math.round(x+i*px),Math.round(y+j*px),Math.ceil(px),Math.ceil(px))}})})}
+function wrapLines(ctx,text,maxW){const out=[];text.split('\n').forEach(par=>{let line='';for(const w of par.split(/(\s+)/)){if(!w)continue;const t=line+w;if(ctx.measureText(t).width<=maxW){line=t;continue}if(line.trim()){out.push(line.trimEnd());line=w.trimStart()}else line='';for(const ch of (line?'':w)){const u=line+ch;if(ctx.measureText(u).width>maxW&&line){out.push(line);line=ch}else line=u}}out.push(line)});return out}
+async function medCard(d){
+  try{await Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1500))])}catch(e){}
+  const W=720,pad=48,F="'Galmuri11',sans-serif";
+  const c=document.createElement('canvas'),ctx=c.getContext('2d');
+  ctx.font=`30px ${F}`;const lines=wrapLines(ctx,S.med[d].trim(),W-pad*2).slice(0,14);
+  const H=pad+40+30+150+lines.length*48+pad+10;
+  c.width=W;c.height=H;
+  ctx.fillStyle='#fff1e6';ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='#ffffff';roundRect(ctx,16,16,W-32,H-32,40);ctx.fill();ctx.strokeStyle='#ffd6e0';ctx.lineWidth=6;ctx.stroke();
+  ctx.fillStyle='#e8879f';ctx.font=`26px ${F}`;ctx.textBaseline='top';ctx.fillText('[안녕교회 성경 나무 키우기]',pad,pad);
+  const lv=lvInfo(leaves());const tops={1:G.SEED,2:G.SPROUT,3:G.YOUNG,4:G.YOUNG,5:G.BIG,6:G.BIG,7:G.FLOWER,8:G.FRUIT};
+  drawRows(ctx,plantRows(tops[lv.n],G.POT,14),pad,pad+50,5);
+  ctx.fillStyle='#3a3a3a';ctx.font=`30px ${F}`;ctx.fillText(kdate(d),pad+110,pad+70);
+  ctx.fillStyle='#7a6e80';ctx.font=`24px ${F}`;wrapLines(ctx,QM[d].passage,W-pad*2-110).slice(0,3).forEach((l,i)=>ctx.fillText(l,pad+110,pad+118+i*32));
+  ctx.fillStyle='#3a3a3a';ctx.font=`30px ${F}`;lines.forEach((l,i)=>ctx.fillText(l,pad,pad+230+i*48));
+  return canvasBlob(c);
+}
+function canvasBlob(c){return new Promise((res,rej)=>{try{c.toBlob(b=>{if(b)res(b);else{try{const u=c.toDataURL('image/png');fetch(u).then(r=>r.blob()).then(res,rej)}catch(e){rej(e)}}},'image/png')}catch(e){rej(e)}})}
+function roundRect(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+async function gardenCard(){
+  try{await Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1500))])}catch(e){}
+  const W=720,H=760,F="'Galmuri11',sans-serif",c=document.createElement('canvas'),ctx=c.getContext('2d');c.width=W;c.height=H;
+  ctx.fillStyle='#fff1e6';ctx.fillRect(0,0,W,H);ctx.fillStyle='#fff';roundRect(ctx,16,16,W-32,H-32,40);ctx.fill();ctx.strokeStyle='#ffd6e0';ctx.lineWidth=6;ctx.stroke();
+  ctx.textBaseline='top';ctx.fillStyle='#e8879f';ctx.font=`26px ${F}`;ctx.fillText('[안녕교회 성경 나무 키우기]',48,48);
+  const sx=48,sy=100,sw=624,sh=457,k=sw/314;
+  ctx.save();roundRect(ctx,sx,sy,sw,sh,36);ctx.clip();ctx.fillStyle='#d8ecff';ctx.fillRect(sx,sy,sw,sh*0.58);ctx.fillStyle='#b9e07a';ctx.fillRect(sx,sy+sh*0.58,sw,sh*0.42);
+  const got=gotAnimals();
+  if(got.includes('fish')){ctx.fillStyle='#9fd0ff';ctx.beginPath();ctx.ellipse(sx+52*k,sy+209*k*230/230,32*k,11*k,0,0,Math.PI*2);ctx.fill()}
+  const lv=lvInfo(leaves());const tops={1:G.SEED,2:G.SPROUT,3:G.YOUNG,4:G.YOUNG,5:G.BIG,6:G.BIG,7:G.FLOWER,8:G.FRUIT};
+  const tr=plantRows(tops[lv.n],G.POT,14),tpx=6*k;drawRows(ctx,tr,sx+sw/2-8*tpx,sy+sh*0.05,tpx);
+  got.forEach(a=>{const [x,y]=POS[a];drawRows(ctx,I[a],sx+x*k,sy+y*(sh/230),(a==='fish'?2:3)*k)});
+  ctx.restore();
+  ctx.fillStyle='#4f8a22';ctx.font=`34px ${F}`;ctx.fillText(`Lv${lv.n} ${lv.name}`,48,590);
+  ctx.fillStyle='#7a6e80';ctx.font=`24px ${F}`;
+  const bOk=BADGES.filter(b=>b.ok()).length;
+  ctx.fillText(`동물 친구 ${got.length}마리 · 묵상 ${medCount()}개 · 배지 ${bOk}개`,48,646);
+  ctx.fillText(`말씀 ${leaves()}일 읽음`,48,686);
+  return canvasBlob(c);
+}
+function blobToDataURL(blob){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(blob)})}
+async function sendImage(blob,name,text){
+  if(await shareFile(blob,name,text))return;
+  try{if(navigator.share){await navigator.share({text});return}}catch(e){if(e&&e.name==='AbortError')return}
+  try{downloadBlob(blob,name)}catch(e){}
+  toast('그림을 길게 눌러 저장한 뒤 보내 주세요');
+}
+async function openCardSheet(title,makeBlob,name,text,extra){
+  const sh=sheet(`${shead(ico('share',2),title)}<div id="cardbox" style="min-height:200px;display:flex;align-items:center;justify-content:center;background:#fff;border-radius:18px" class="sub">그림을 만드는 중이에요…</div>
+  <button class="btn" id="go">${ico('share',2)}그림으로 공유하기</button>${extra||''}<div class="sub" style="font-size:12px;text-align:center">공유가 안 되면 그림을 길게 눌러 저장해 주세요</div>`);
+  let blob=null;
+  try{blob=await makeBlob();const url=await blobToDataURL(blob);sh.querySelector('#cardbox').outerHTML=`<img class="share" src="${url}" alt="${title}">`}
+  catch(e){sh.querySelector('#cardbox').textContent='그림을 만들지 못했어요. 다시 눌러 주세요'}
+  sh.querySelector('#go').onclick=async()=>{if(!blob){toast('그림을 만드는 중이에요');return}await sendImage(blob,name,text)};
+  return sh;
+}
+async function openShare(d){
+  const sh=await openCardSheet('묵상 공유하기',()=>medCard(d),'묵상카드.png',shareText(d),'<button class="btn w s" id="txt">글로만 보내기</button>');
+  const t=sh.querySelector('#txt');if(t)t.onclick=()=>shareTextOnly(shareText(d));
+}
+function openBrag(){openCardSheet('내 동산 자랑하기',gardenCard,'내동산.png','[안녕교회 성경 나무 키우기]\n내 동산을 자랑해요!')}
+function downloadBlob(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
+function exportText(){const list=medList();return '[안녕교회 성경 나무 키우기] 내 묵상 노트\n\n'+list.map(q=>`${kdate(q.date)} · ${q.passage}\n${S.med[q.date].trim()}`).join('\n\n')+'\n'}
+function openExport(){
+  const list=medList();if(!list.length){toast('아직 쓴 묵상이 없어요');return}
+  const opt=(id,ic,t,d)=>`<button class="opt" id="${id}"><span class="ib" style="width:40px;height:40px;border-radius:12px;background:var(--bg);display:flex;align-items:center;justify-content:center;flex-shrink:0">${ico(ic,2)}</span><span style="flex:1;display:flex;flex-direction:column;gap:6px"><span style="font-size:16px">${t}</span><span class="sub nw" style="font-size:12px">${d}</span></span><span style="color:#c3b6bd">›</span></button>`;
+  const sh=sheet(`${shead(ico('down',2),'전체 내보내기')}<div class="sub" style="font-size:13px">묵상 ${list.length}개 · ${kdate(list[0].date)} ~ ${kdate(list[list.length-1].date)}</div>
+  ${opt('f','down','파일로 저장','글 파일(.txt)로 폰에 저장해요')}${opt('c','copy','전체 복사하기','메모장이나 카톡에 붙여 넣어요')}${opt('s','share','한꺼번에 공유하기','원하는 곳으로 바로 보내요')}`);
+  sh.querySelector('#f').onclick=()=>{downloadBlob(new Blob([exportText()],{type:'text/plain;charset=utf-8'}),`묵상노트_${today()}.txt`);toast('파일을 저장했어요')};
+  sh.querySelector('#c').onclick=()=>copy(exportText());
+  sh.querySelector('#s').onclick=()=>shareTextOnly(exportText());
+}
+function openAnimal(a){
+  let s=STAGES.find(x=>x.a===a),k,label,got;
+  if(s){k=STAGES.indexOf(s);got=stageDone(k);label=`스테이지 ${k+1} 친구`}
+  else{s=BONUS.find(x=>x.a===a);k=BONUS.indexOf(s);got=medCount()>=s.n;label='보너스 친구'}
+  if(!got){modal(`<div style="font-size:14px;color:var(--pinkd)">${label}</div><div style="min-height:110px;display:flex;align-items:center">${sprite(I[a],7,true)}</div><div style="font-size:20px">아직 만나지 못했어요</div><div class="sub" style="font-size:14px">${STAGES.includes(s)?`스테이지 ${k+1}을 다 읽으면 찾아와요`:`묵상 ${s.n}개를 쓰면 찾아와요`}</div><div style="align-self:stretch;margin-top:6px"><button class="btn w s" data-close>닫기</button></div>`);return}
+  modal(`<div style="font-size:14px;color:var(--pinkd)">${label}</div><div style="min-height:120px;display:flex;align-items:center">${sprite(I[a],7)}</div><div style="font-size:24px">${s.k}</div><div style="font-size:15px;line-height:1.6;word-break:keep-all">${s.story}</div><div class="sub" style="font-size:13px">${s.ref}</div><div style="align-self:stretch;margin-top:6px"><button class="btn w s" data-close>닫기</button></div>`);
+}
+function openBadge(i){const b=BADGES[i],ok=b.ok();modal(`<div style="min-height:90px;display:flex;align-items:center">${sprite(I[b.e],5,!ok)}</div><div style="font-size:22px">${b.k}</div><div class="sub" style="font-size:14px">${ok?'받았어요! · ':''}${b.how}</div><div style="align-self:stretch;margin-top:6px"><button class="btn w s" data-close>닫기</button></div>`)}
+function makeCode(){const json=JSON.stringify({v:1,read:S.read,med:S.med});return 'OLI1-'+btoa(unescape(encodeURIComponent(json)))}
+function openMkCode(){
+  const code=makeCode();
+  const sh=sheet(`${shead(ico('phone',2),'코드 만들기')}<div class="sub" style="font-size:13px;line-height:1.6">이 코드를 복사해서 새 폰의<br>[사용법] → [코드 넣기]에 붙여 넣으세요</div>
+  <textarea class="ta" readonly style="min-height:120px;font-size:12px;word-break:break-all">${code}</textarea><button class="btn" id="cp">${ico('copy',2)}코드 복사하기</button>`);
+  sh.querySelector('#cp').onclick=()=>copy(code);
+}
+function openInCode(){
+  const sh=sheet(`${shead(ico('phone',2),'코드 넣기')}<div class="sub" style="font-size:13px;line-height:1.6">예전 폰에서 만든 코드를 붙여 넣으세요.<br>지금 이 폰의 기록은 코드 내용으로 바뀌어요.</div>
+  <textarea class="ta" id="code" style="min-height:120px;font-size:12px;word-break:break-all" placeholder="OLI1-로 시작하는 코드"></textarea><button class="btn" id="ld">불러오기</button>`);
+  sh.querySelector('#ld').onclick=()=>{
+    const v=sh.querySelector('#code').value.trim().replace(/\s/g,'');
+    try{if(!v.startsWith('OLI1-'))throw 0;const o=JSON.parse(decodeURIComponent(escape(atob(v.slice(5)))));if(typeof o.read!=='object'||typeof o.med!=='object')throw 0;
+      if(!confirm('지금 이 폰의 기록이 코드 내용으로 바뀌어요. 불러올까요?'))return;
+      S.read=o.read;S.med=o.med;S.onboarded=true;syncSeen();save();closeLayer();tab='home';render();toast('기록을 불러왔어요');
+    }catch(e){toast('코드가 맞지 않아요. 다시 확인해 주세요')}
+  };
+}
+function openInstall(){
+  sheet(`${shead(ico('pin',2),'홈 화면에 앱 놓기')}
+  <div class="card" style="gap:10px;background:#fff"><div style="font-size:17px">아이폰 (사파리)</div><div style="font-size:14px;line-height:1.8">① 아래쪽 <b>공유 버튼(□↑)</b>을 눌러요<br>② <b>홈 화면에 추가</b>를 눌러요<br>③ 오른쪽 위 <b>추가</b>를 눌러요</div></div>
+  <div class="card" style="gap:10px;background:#fff"><div style="font-size:17px">갤럭시 (크롬·삼성 인터넷)</div><div style="font-size:14px;line-height:1.8">① 오른쪽 위나 아래의 <b>메뉴(⋮ 또는 ≡)</b>를 눌러요<br>② <b>홈 화면에 추가</b>를 눌러요<br>③ <b>추가</b>를 눌러요</div></div>
+  <div class="sub" style="font-size:13px;text-align:center;line-height:1.6">홈 화면의 올리 아이콘을 누르면<br>앱처럼 바로 열려요</div>`);
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const a=b.dataset.act,d=b.dataset.d;
+  if(a==='tab'){tab=b.dataset.t;sub=null;closeLayer();render();window.scrollTo(0,0)}
+  else if(a==='read'){toggleRead(d)}
+  else if(a==='med'){if(d>today()){toast('아직 날짜가 안 됐어요');return}openMed(d)}
+  else if(a==='day'){openDay(d)}
+  else if(a==='mon'){const ms=monthsList();let i=ms.findIndex(m=>m[0]===viewMonth[0]&&m[1]===viewMonth[1])+Number(b.dataset.v);if(i<0||i>=ms.length)return;viewMonth=ms[i];render()}
+  else if(a==='notes'){sub='notes';render();window.scrollTo(0,0)}
+  else if(a==='back'){sub=null;render()}
+  else if(a==='share'){openShare(d)}
+  else if(a==='export'){openExport()}
+  else if(a==='brag'){openBrag()}
+  else if(a==='animal'){openAnimal(b.dataset.a)}
+  else if(a==='badge'){openBadge(Number(b.dataset.i))}
+  else if(a==='mkcode'){openMkCode()}
+  else if(a==='incode'){openInCode()}
+  else if(a==='install'){openInstall()}
+  else if(a==='intro'){S.onboarded=false;render();window.scrollTo(0,0)}
+  else if(a==='start'){S.onboarded=true;syncSeen();save();tab='home';render();window.scrollTo(0,0)}
+});
+if(P.get('demo')){ // 미리보기용 예시 기록
+  const t=today();S=blank();S.onboarded=true;const recent=iso(new Date(dobj(t).getTime()-21*864e5));Q.forEach((q,i)=>{if(q.date<t&&!(q.date>recent&&i%5===2))S.read[q.date]=i%13===0?Q[Math.min(i+2,Q.length-1)].date:q.date;if(q.date<=t&&i%3===0)S.med[q.date]='예시 묵상이에요. '+q.passage+'을 읽고 마음에 남은 것을 적었어요.'});syncSeen();
+}
+const SIM=(P.get('sim')||'').match(/^(\d+)-(\d+)$/);
+if(SIM){ // 미리보기용: 읽기 n번, 묵상 m번
+  const n=Math.min(261,+SIM[1]),m=+SIM[2];S=blank();S.onboarded=true;
+  const step=n/Math.max(1,m);
+  Q.slice(0,n).forEach((q,i)=>{S.read[q.date]=q.date});
+  for(let k=0;k<Math.min(m,n);k++){const q=Q[Math.floor(k*step)];S.med[q.date]=q.passage.split(' · ')[0]+'을 읽고 마음에 남은 것을 적었어요.'}
+  syncSeen();
+}
+render();
+if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+</script>
+</body>
+</html>
