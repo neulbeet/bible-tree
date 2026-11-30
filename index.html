@@ -14,7 +14,7 @@
 <title>성경 나무 키우기</title>
 <style>
 @font-face{font-family:'Galmuri11';src:url('Galmuri11-Bold.woff2') format('woff2');font-weight:100 900;font-display:swap}
-:root{--ink:#3a3a3a;--sub:#7a6e80;--pink:#ffb3c7;--pinkd:#e8879f;--cream:#fffaf2;--bg:#fff1e6;--green:#4f8a22;--gl:#eef7df;--late:#fff1c2}
+:root{--ink:#3a3a3a;--sub:#7a6e80;--pink:#ffb3c7;--pinkd:#e8879f;--cream:#fffaf2;--bg:#fff1e6;--green:#4f8a22;--gl:#eef7df;--late:#fff1c2;--early:#dcecff}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:'Galmuri11',sans-serif;-webkit-text-size-adjust:100%}
 body{background-image:radial-gradient(#ffe2d2 2px,transparent 2px);background-size:26px 26px}
@@ -69,7 +69,7 @@ textarea{font:inherit}
 .wd{text-align:center;font-size:13px;color:var(--sub);height:20px}
 .cell{border-radius:12px;height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:14px}
 .cell .m{height:18px;display:flex;align-items:center;gap:2px}
-.cell.read{background:var(--gl)}.cell.late{background:var(--late)}.cell.miss{background:#ffe6cc;color:#c0651a}
+.cell.read{background:var(--gl)}.cell.late{background:var(--late)}.cell.early{background:var(--early)}.cell.miss{background:#ffe6cc;color:#c0651a}
 .cell.today{box-shadow:inset 0 0 0 2px var(--pinkd);background:#fff;color:var(--pinkd)}
 .cell.we{color:#c9bfc6}
 .grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
@@ -201,8 +201,8 @@ function taskRows(q){
   const r=!!S.read[q.date], m=!!(S.med[q.date]||'').trim();
   const box=on=>`<span class="box">${on?ico('check',2):''}</span>`;
   const rw=(ic,on)=>`<span class="rw">${ic}+1${on?' 받음':''}</span>`;
-  const late=r&&S.read[q.date]>q.date;
-  return `<button class="task ${r?'done':''}" data-act="read" data-d="${q.date}">${box(r)}<span class="tt"><b>말씀 읽기</b><span>${r?(late?'나중에 읽었어요':'읽었어요!'):'다 읽으면 눌러요'}</span></span>${rw(leaf,r)}</button>
+  const late=r&&S.read[q.date]>q.date, early=r&&S.read[q.date]<q.date;
+  return `<button class="task ${r?'done':''}" data-act="read" data-d="${q.date}">${box(r)}<span class="tt"><b>말씀 읽기</b><span>${r?(late?'나중에 읽었어요':early?'미리 읽었어요':'읽었어요!'):'다 읽으면 눌러요'}</span></span>${rw(leaf,r)}</button>
   <button class="task ${m?'done':''}" data-act="med" data-d="${q.date}">${box(m)}<span class="tt"><b>오늘의 묵상</b><span>${m?'“'+esc(S.med[q.date].trim().split('\n')[0])+'”':'눌러서 써요'}</span></span>${rw(ico('heart',2),m)}<span style="color:#c3b6bd">›</span></button>`;
 }
 function questCard(q,label='오늘의 퀘스트'){
@@ -249,7 +249,7 @@ function record(){
     if(ds<=t){tot++; if(r)rd++;}
     if(me)md++;
     if(ds===t&&!r){cls+=' today';mk=me?ico('heart',2):'<span style="font-size:11px">오늘</span>'}
-    else if(r){cls+=r>ds?' late':' read';mk=leaf+(me?ico('heart',2):'')}
+    else if(r){cls+=r>ds?' late':r<ds?' early':' read';mk=leaf+(me?ico('heart',2):'')}
     else if(ds<t){cls+=' miss';mk=ico('drop',2)+(me?ico('heart',2):'')}
     else if(me){mk=ico('heart',2)}
     cells+=`<button class="${cls}" data-act="day" data-d="${ds}"><span>${d}</span><span class="m">${mk}</span></button>`;
@@ -258,8 +258,8 @@ function record(){
   let h=`<div class="head"><span class="h1">기록</span>${nav}</div>
   <div class="card"><div class="cal">${cells}</div>
   <div style="display:flex;flex-direction:column;gap:8px;font-size:12px"><div style="display:flex;justify-content:center;gap:14px"><span class="row" style="gap:4px">${ico('leaf',1.5)}<span class="sub">읽음</span></span><span class="row" style="gap:4px">${ico('heart',1.6)}<span class="sub">묵상</span></span><span class="row" style="gap:4px">${ico('drop',1.5)}<span style="color:#c0651a">안 읽음</span></span></div>
-  <div style="display:flex;justify-content:center;gap:14px"><span class="row" style="gap:4px"><i style="width:14px;height:14px;border-radius:4px;background:var(--gl)"></i><span class="sub">당일에 읽음</span></span><span class="row" style="gap:4px"><i style="width:14px;height:14px;border-radius:4px;background:var(--late)"></i><span class="sub">나중에 읽음</span></span></div></div>
-  <div class="sub" style="font-size:12px;text-align:center;background:var(--bg);border-radius:10px;padding:8px">날짜를 누르면 그날 퀘스트를 할 수 있어요</div></div>`;
+  <div style="display:flex;justify-content:center;gap:14px"><span class="row" style="gap:4px"><i style="width:14px;height:14px;border-radius:4px;background:var(--gl)"></i><span class="sub">당일</span></span><span class="row" style="gap:4px"><i style="width:14px;height:14px;border-radius:4px;background:var(--late)"></i><span class="sub">나중에</span></span><span class="row" style="gap:4px"><i style="width:14px;height:14px;border-radius:4px;background:var(--early)"></i><span class="sub">미리</span></span></div></div>
+  <div class="sub" style="font-size:12px;text-align:center;background:var(--bg);border-radius:10px;padding:8px">날짜를 눌러 밀린 날·다음 날 읽기</div></div>`;
   h+=`<div class="card" style="flex-direction:row;justify-content:space-around;text-align:center;padding:16px"><div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:22px">${rd}<span class="sub" style="font-size:13px"> / ${tot}일</span></span><span class="sub" style="font-size:12px">이번 달 읽음</span></div><div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:22px">${md}<span class="sub" style="font-size:13px">개</span></span><span class="sub" style="font-size:12px">이번 달 묵상</span></div></div>`;
   if(mis.length){h+=`<div style="background:#fff3e6;border:2px solid #ffd6ad;border-radius:24px;padding:14px 18px;display:flex;flex-direction:column;gap:10px"><div class="nw" style="font-size:16px;color:#c0651a;display:flex;align-items:center;gap:8px">${ico('drop',2)}밀린 퀘스트 ${mis.length}개 · 목말라요</div>`+
     mis.slice(0,5).map(q=>`<button class="link" data-act="day" data-d="${q.date}" style="font-size:15px;gap:8px"><span class="nw" style="overflow:hidden;text-overflow:ellipsis">${dobj(q.date).getMonth()+1}/${dobj(q.date).getDate()} · ${q.passage.split(' · ')[0]}${q.passage.includes(' · ')?' 외':''}</span><span class="chip" style="background:#ffc93c">읽기</span></button>`).join('')+
@@ -309,7 +309,7 @@ function guide(){
   ${st(ico('house',2),'1. 홈에서 오늘 본문 보기','평일마다 새 본문 · 토·일은 쉬어요')}
   ${st(ico('check2',2),'2. 다 읽으면 [말씀 읽기] 누르기',`<span class="row" style="gap:2px">${leaf}+1, 잎이 모이면 나무가 자라요</span>`)}
   ${st(ico('heart',2.5),'3. [오늘의 묵상] 눌러 쓰기','묵상이 쌓이면 보너스 친구가 와요')}
-  ${st(ico('cal',2),'4. [기록]에서 밀린 날 읽기','나중에 읽어도 그날 칸에 채워져요')}
+  ${st(ico('cal',2),'4. [기록]에서 날짜 눌러 읽기','밀린 날도, 다음 날 미리 읽기도 돼요')}
   ${st(ico('tree',2),'5. [내 동산] 구경하기','모은 동물 친구를 보고 자랑해요')}</div>
   <div class="card"><div style="font-size:16px;display:flex;align-items:center;gap:10px">${ico('phone',2)}폰을 바꿀 때</div><div class="sub" style="font-size:12px">기록은 이 폰에 저장돼요</div>
   <div style="display:flex;gap:10px"><button class="btn w s" data-act="mkcode">코드 만들기</button><button class="btn w s" data-act="incode">코드 넣기</button></div><button class="btn s" data-act="backup">${ico('share',2)}카톡 나와의 채팅에 보내 두기</button><div class="sub" style="font-size:12px;text-align:center">${S.lastBackup?`마지막으로 보낸 날: ${kdate(S.lastBackup)}`:'아직 보내 둔 적이 없어요'}</div></div>
@@ -355,7 +355,6 @@ const modalShow=(t,sp,a,b)=>(next)=>showModal(t,sp,a,b,next);
 const josa=w=>((w.charCodeAt(w.length-1)-44032)%28)?'이':'가';
 function syncSeen(){const n=snapshot();S.seen={scale:2,tree:n.tree,lv:n.lv,st:n.st.map((d,k)=>d?k:-1).filter(k=>k>=0),bo:BONUS.map((b,k)=>n.mc>=b.n?k:-1).filter(k=>k>=0),done:n.done}}
 function toggleRead(d){
-  if(d>today()){toast('아직 날짜가 안 됐어요');return}
   if(S.read[d]){delete S.read[d];save();refresh();toast('읽음 표시를 지웠어요');return}
   S.read[d]=today();save();refresh();celebrate();
 }
@@ -372,8 +371,8 @@ function openMed(d){
 function openDay(d){
   const q=QM[d];if(!q)return;
   const fut=d>today();
-  const sh=sheet(`${shead(ico('cal',2),kdate(d))}${fut?`<div class="sub" style="font-size:13px">아직 날짜가 안 됐어요 · 미리 보기</div>`:''}
-  <div style="display:flex;flex-direction:column;gap:10px">${passageHTML(q.passage)}<div class="nw sub" style="font-size:13px">${q.day}일차 · 스테이지 ${q.st+1} · ${STAGES[q.st].name}</div></div>${fut?'':taskRows(q)}`);
+  const sh=sheet(`${shead(ico('cal',2),kdate(d))}${fut?`<div style="font-size:13px;color:#3d74b8;background:var(--early);border-radius:10px;padding:8px 12px">미리 읽기 · 읽으면 파란 칸으로 표시돼요</div>`:''}
+  <div style="display:flex;flex-direction:column;gap:10px">${passageHTML(q.passage)}<div class="nw sub" style="font-size:13px">${q.day}일차 · 스테이지 ${q.st+1} · ${STAGES[q.st].name}</div></div>${taskRows(q)}`);
   sh.querySelector('.sheet').dataset.day=d;
 }
 function shareText(d){return `[안녕교회 성경 나무 키우기]\n${kdate(d)} · ${QM[d].passage}\n${S.med[d].trim()}`}
@@ -556,7 +555,7 @@ document.addEventListener('click',e=>{
   const a=b.dataset.act,d=b.dataset.d;
   if(a==='tab'){tab=b.dataset.t;sub=null;closeLayer();render();window.scrollTo(0,0)}
   else if(a==='read'){toggleRead(d)}
-  else if(a==='med'){if(d>today()){toast('아직 날짜가 안 됐어요');return}openMed(d)}
+  else if(a==='med'){openMed(d)}
   else if(a==='day'){openDay(d)}
   else if(a==='mon'){const ms=monthsList();let i=ms.findIndex(m=>m[0]===viewMonth[0]&&m[1]===viewMonth[1])+Number(b.dataset.v);if(i<0||i>=ms.length)return;viewMonth=ms[i];render()}
   else if(a==='notes'){sub='notes';render();window.scrollTo(0,0)}
