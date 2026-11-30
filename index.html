@@ -207,7 +207,7 @@ function taskRows(q){
 }
 function questCard(q,label='오늘의 퀘스트'){
   return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:15px;color:var(--pinkd)">${label}</span><span class="chip" style="background:var(--bg);color:var(--sub)">${q.day}일차</span></div>
-  ${passageHTML(q.passage)}<div class="nw sub" style="font-size:13px">스테이지 ${q.st+1} · ${STAGES[q.st].name}</div><div style="height:2px;background:#f3e4da;margin:2px 0"></div>${taskRows(q)}</div>`;
+  ${passageHTML(q.passage)}<div class="nw sub" style="font-size:13px">스테이지 ${q.st+1} · ${STAGES[q.st].name}</div>${bibleBtn(q.date)}<div style="height:2px;background:#f3e4da;margin:2px 0"></div>${taskRows(q)}</div>`;
 }
 // ---------- screens ----------
 function home(){
@@ -306,7 +306,7 @@ function guide(){
   return `<div class="head"><span class="h1">사용법</span></div>
   ${installRow()}
   <div class="card" style="gap:14px">
-  ${st(ico('house',2),'1. 홈에서 오늘 본문 보기','평일마다 새 본문 · 토·일은 쉬어요')}
+  ${st(ico('book',2),'1. [본문 읽기]로 성경 열기','개역개정·쉬운성경 · 토·일은 쉬어요')}
   ${st(ico('check2',2),'2. 다 읽으면 [말씀 읽기] 누르기',`<span class="row" style="gap:2px">${leaf}+1, 잎이 모이면 나무가 자라요</span>`)}
   ${st(ico('heart',2.5),'3. [오늘의 묵상] 눌러 쓰기','묵상이 쌓이면 보너스 친구가 와요')}
   ${st(ico('cal',2),'4. [기록]에서 날짜 눌러 읽기','밀린 날도, 다음 날 미리 읽기도 돼요')}
@@ -372,8 +372,26 @@ function openDay(d){
   const q=QM[d];if(!q)return;
   const fut=d>today();
   const sh=sheet(`${shead(ico('cal',2),kdate(d))}${fut?`<div style="font-size:13px;color:#3d74b8;background:var(--early);border-radius:10px;padding:8px 12px">미리 읽기 · 읽으면 파란 칸으로 표시돼요</div>`:''}
-  <div style="display:flex;flex-direction:column;gap:10px">${passageHTML(q.passage)}<div class="nw sub" style="font-size:13px">${q.day}일차 · 스테이지 ${q.st+1} · ${STAGES[q.st].name}</div></div>${taskRows(q)}`);
+  <div style="display:flex;flex-direction:column;gap:10px">${passageHTML(q.passage)}<div class="nw sub" style="font-size:13px">${q.day}일차 · 스테이지 ${q.st+1} · ${STAGES[q.st].name}</div>${bibleBtn(d)}</div>${taskRows(q)}`);
   sh.querySelector('.sheet').dataset.day=d;
+}
+// ---------- 본문 읽기 (외부 성경 사이트 연결) ----------
+const BOOKCODE={'창세기':'gen','출애굽기':'exo','레위기':'lev','민수기':'num','신명기':'deu','여호수아':'jos','사사기':'jdg','룻기':'rut','사무엘상':'1sa','사무엘하':'2sa','열왕기상':'1ki','열왕기하':'2ki','역대상':'1ch','역대하':'2ch','에스라':'ezr','느헤미야':'neh','에스더':'est','욥기':'job','시편':'psa','잠언':'pro','전도서':'ecc','아가':'sng','이사야':'isa','예레미야':'jer','예레미야애가':'lam','에스겔':'ezk','다니엘':'dan','호세아':'hos','요엘':'jol','아모스':'amo','오바댜':'oba','요나':'jnh','미가':'mic','나훔':'nam','하박국':'hab','스바냐':'zep','학개':'hag','스가랴':'zec','말라기':'mal','마태복음':'mat','마가복음':'mrk','누가복음':'luk','요한복음':'jhn','사도행전':'act','로마서':'rom','고린도전서':'1co','고린도후서':'2co','갈라디아서':'gal','에베소서':'eph','빌립보서':'php','골로새서':'col','데살로니가전서':'1th','데살로니가후서':'2th','디모데전서':'1ti','디모데후서':'2ti','디도서':'tit','빌레몬서':'phm','히브리서':'heb','야고보서':'jas','베드로전서':'1pe','베드로후서':'2pe','요한일서':'1jn','요한이서':'2jn','요한삼서':'3jn','유다서':'jud','요한계시록':'rev'};
+const BVER={gae:{k:'개역개정',url:(c,n)=>`https://www.bskorea.or.kr/bible/korbibReadpage.php?version=GAE&book=${c}&chap=${n}`,site:'대한성서공회'},
+            easy:{k:'쉬운성경',url:(c,n)=>`https://www.godpia.com/read/reading.asp?ver=easy&vol=${c}&chap=${n}`,site:'갓피아'}};
+function parsePassage(p){
+  return p.replace(/–/g,'-').split(' · ').map(seg=>{const m=seg.match(/^(\S+) ([\d,\s-]+)(장|편)$/);if(!m)return null;
+    const chaps=[];m[2].split(',').forEach(r=>{const [a,b]=r.trim().split('-').map(Number);for(let n=a;n<=(b||a);n++)chaps.push(n)});
+    return {book:m[1],code:BOOKCODE[m[1]],chaps,unit:m[3]}}).filter(x=>x&&x.code);
+}
+function bibleBtn(d){return `<button class="chip" data-act="bible" data-d="${d}" style="align-self:flex-start;background:var(--bg);gap:6px;padding:9px 14px;font-size:14px">${ico('book',1.6)}본문 읽기 ›</button>`}
+function openBible(d){
+  const q=QM[d];const ver=S.ver==='easy'?'easy':'gae';const V=BVER[ver];
+  const tog=Object.entries(BVER).map(([k,v])=>`<button data-act="bver" data-v="${k}" data-d="${d}" style="flex:1;height:46px;border-radius:14px;font-size:16px;${k===ver?'background:#8cc63f;color:#fff;box-shadow:0 3px 0 #5a9a2a':'background:#fff;border:2px solid #f0d9cc'}">${v.k}</button>`).join('');
+  const segs=parsePassage(q.passage).map(s=>`<div style="display:flex;flex-direction:column;gap:8px"><div style="font-size:16px">${s.book}</div><div style="display:flex;flex-wrap:wrap;gap:8px">${s.chaps.map(n=>`<a href="${V.url(s.code,n)}" target="_blank" rel="noopener" class="chip" style="text-decoration:none;color:var(--ink);border:2px solid #f0d9cc;padding:10px 14px;font-size:15px">${n}${s.unit}</a>`).join('')}</div></div>`).join('');
+  const sh=sheet(`${shead(ico('book',2),'본문 읽기')}<div style="display:flex;gap:10px">${tog}</div>
+  <div class="card" style="background:#fff;gap:14px">${segs}</div>
+  <div class="sub" style="font-size:12px;text-align:center;line-height:1.6">장을 누르면 ${V.site} 성경이 열려요<br>다 읽고 돌아와서 [말씀 읽기]를 눌러 주세요</div>`);
 }
 function shareText(d){return `[안녕교회 성경 나무 키우기]\n${kdate(d)} · ${QM[d].passage}\n${S.med[d].trim()}`}
 async function shareFile(blob,name,text){
@@ -561,6 +579,8 @@ document.addEventListener('click',e=>{
   else if(a==='notes'){sub='notes';render();window.scrollTo(0,0)}
   else if(a==='back'){sub=null;render()}
   else if(a==='share'){openShare(d)}
+  else if(a==='bible'){openBible(d)}
+  else if(a==='bver'){S.ver=b.dataset.v;save();openBible(d)}
   else if(a==='export'){openExport()}
   else if(a==='brag'){openBrag()}
   else if(a==='animal'){openAnimal(b.dataset.a)}
